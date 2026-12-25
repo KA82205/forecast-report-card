@@ -1,0 +1,80 @@
+name: Update
+run-name: "${{ github.event_name == 'schedule' && 'Check: schedule' || github.event_name == 'push' && 'After a push' || inputs.source == 'clock' && 'Check: outside clock' || 'Run by hand' }}"
+
+on:
+  schedule:
+    # Every three hours. It does not have to be on time: a final answer is read from the version of a site's repository that stood at midnight,
+    # whenever this gets to it.
+    - cron: "45 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "Who asked for this run (the outside clock of the sister sites sends: clock)"
+        required: false
+        default: "hand"
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write          # to ask GitHub Pages to build again when the site is behind the repository
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Test the grading, the readers and two years played through
+        run: python -m unittest discover tests
+
+      - name: Read the forecasts and the results, and mark them
+        id: update
+        env:
+          GITHUB_TOKEN: ${{ github.token }}          # for the history of the other sites' repositories
+        run: python update.py
+
+      - name: Save to the repository
+        env:
+          WHAT: ${{ steps.update.outputs.what }}
+        run: |
+          git config user.name "forecast-bot"
+          git config user.email "forecast-bot@users.noreply.github.com"
+          git add data docs
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -q -m "Update $(TZ=America/New_York date '+%Y-%m-%d %H:%M'): $WHAT"
+          git push || echo "::warning::The repository changed while this run was working. The next run starts from the new state."
+
+      # The site is built by GitHub Pages from each push. If a build did not go through, the site stays behind the
+      # repository; every run compares the two and asks for a build if they differ.
+      - name: Is the site behind the repository?
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          stamp='import json,sys; print(json.load(sys.stdin).get("made"))'
+          git fetch -q origin main 2>/dev/null || true
+          here=$(git show origin/main:docs/data.json 2>/dev/null | python3 -c "$stamp" 2>/dev/null || true)
+          there=$(curl -fsS --max-time 30 "https://ka82205.github.io/${GITHUB_REPOSITORY#*/}/data.json?check=$(date +%s)" 2>/dev/null | python3 -c "$stamp" 2>/dev/null || true)
+          if [ -z "$here" ]; then echo "Nothing to compare."; exit 0; fi
+          if [ "$here" = "$there" ]; then echo "The site shows what the repository holds."; exit 0; fi
+          age=$(( $(date +%s) - $(git log -1 --format=%ct origin/main -- docs/data.json 2>/dev/null || date +%s) ))
+          if [ "$age" -lt 900 ]; then echo "Saved $age seconds ago; its build may still be running."; exit 0; fi
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null && echo "The site was behind: asked GitHub Pages to build again." || echo "::warning::The site is behind the repository and a build could not be asked for."
+
+      # A failed run is how GitHub sends an email. At most once a week.
+      - name: Flag something that has been out of reach for days
+        if: steps.update.outputs.alert == 'true'
+        run: |
+          echo "::error::Something has been out of reach for three days or more (data/trouble.json says what and since when). The page shows the last good answers. The step that reads the forecasts says why; README.md, By hand, says what can be put right."
+          exit 1
