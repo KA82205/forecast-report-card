@@ -177,6 +177,7 @@ const CARD = (() => {
       <p><b>The scale was set on December 24, 2026,</b> before any of these elections, and it won’t change. For a sense of it: copying the last election’s winner, vote and map would have averaged a C− since 2008.</p>
       <p><b>A forecast that gives odds is graded on the odds.</b> The more chance it gave to what happened, the better the letter. Exactly 50% is a C.</p>
       <p><b>Averages are plain averages.</b> A subject’s grade is the average of its marks, and a report card’s grade is the average of its subjects. Nothing counts extra. The 2027 governor races get a grade of their own, and it stays out of the 2028 report card.</p>
+      <p><b>The report cards aren’t a ranking.</b> The Margin is marked on every state, seat and race. Misery and Momentum is marked on one thing, the winner.</p>
       <p><b>One state or one race can’t beat a D+ if the wrong winner was picked,</b> however close it was.</p>
       <p><b>Misses for president are in points of the two-party vote.</b> For the Senate, the House and governors they’re in points of margin, the gap between the two sides. One point of the vote is two points of margin. Each is how the forecast’s own site reports it.</p>
       <h3>What it takes to get each letter</h3>

@@ -36,6 +36,7 @@ The scale is in `report/grade.py` and on the site under "How the grades work". I
 
 - A forecast that gives odds is marked on the odds it gave to what happened. 50% is a C.
 - One state or race cannot do better than a D+ if the wrong winner was picked.
+- The report cards are not a ranking: The Margin is marked on every state, seat and race, Misery and Momentum on the winner alone.
 - Every average is a plain one. The 2027 governors get a grade of their own that stays out of the 2028 card.
 - Numbers are marked as the page shows them, so 1.04 shown as 1.0 counts as 1.0.
 
