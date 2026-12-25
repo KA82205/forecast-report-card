@@ -1,0 +1,27 @@
+name: Same numbers as the sites?
+run-name: "${{ github.event_name == 'schedule' && 'Weekly look' || 'Run by hand' }}"
+
+on:
+  schedule:
+    # Once a week and no more often, because a failed run is how GitHub sends an email.
+    - cron: "23 17 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  match:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Get the tool that opens the pages
+        run: pip install -q playwright
+
+      # A difference counts only if it is still there ten and twenty minutes later: a new version of a page takes some minutes to reach everybody.
+      - name: Open the report card and the five sites, and compare every number that they share
+        run: python tests/match.py --tries 3

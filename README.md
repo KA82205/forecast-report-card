@@ -76,7 +76,7 @@ If something has been out of reach for three days, `data/trouble.json` says what
 - `docs/mh370/` is a copy of the MH370 forecast's own data and model, for when the page cannot get them from that site. A new copy goes up only if it still runs here (`report/plane_check.js`).
 - Written here by hand: the one-line descriptions, the grading scale and its wording.
 
-**If one of the sites changes** what a number on its front page or record page stands for, or how it is rounded, change it in `report/feeds.py` and `docs/live.js` (forecasts) or `report/practice.py` (past tests) as well.
+**If one of the sites changes** what a number on its front page or record page stands for, or how it is rounded, change it in `report/feeds.py` and `docs/live.js` (forecasts) or `report/practice.py` (past tests) as well. `tests/match.py` opens the report card and the sites in a browser and compares every number they share. It runs once a week (`.github/workflows/match.yml`), and that run fails, so that GitHub sends an email, only if a number is different.
 
 ## Run it
 
@@ -85,6 +85,7 @@ Python 3.12 with nothing to install, and Node for the MH370 check.
 ```
 python update.py                                   # what the timer runs
 python -m unittest discover tests                  # the tests, off the network
+python tests/match.py -v                           # the published pages side by side in Chrome (pip install playwright)
 python tests/world.py /tmp/rehearsal 2028-11-20    # play 2027 and 2028 through with made-up results
 python -m http.server -d docs                      # look at the site
 ```
