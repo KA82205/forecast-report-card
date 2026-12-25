@@ -278,7 +278,7 @@ def main(argv=None):
         if hours < 20: print('Nothing new.'); tell(what='nothing new', alert=alert); return 0                   # the date on the page is renewed about once a day
     save(path, D, separators=(',', ':'))
     what = 'pencils down' if done else 'results' if any(m['status'] != 'final' for m in real.values()) else 'forecasts'
-    print(f"Updated ({what}). " + '; '.join(f"{s}: practice {x['practice'][0]}, real {x['real'][0] if x['real'] else 'not yet'}" for s, x in D['students'].items()))
+    print(f"Updated ({what}). " + '; '.join(f"{s}: practice {x['practice'][0]}, final {x['real'][0] if x['real'] else 'not yet'}" for s, x in D['students'].items()))
     tell(what=what, alert=alert); return 0
 
 

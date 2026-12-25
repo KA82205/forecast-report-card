@@ -51,7 +51,7 @@ h3 { font-size: 21px; line-height: 1.2 }
 #class p { margin-top: 14px; max-width: 34ch }
 .roll { width: 100%; border-collapse: collapse; margin: 20px 0 0 }
 .roll th, .roll td { text-align: left; font-weight: 400; padding: 0; border-bottom: 1px solid var(--rule); vertical-align: middle }
-.roll thead th { font-size: 14px; padding: 0 0 5px; border-bottom: 2px solid var(--ink) }
+.roll thead th { font-size: 14px; line-height: 1.2; vertical-align: bottom; padding: 0 0 5px; border-bottom: 2px solid var(--ink) }
 .roll td, .roll thead th + th { width: 4.1rem; text-align: center }
 .roll td .mark, .roll td .blank { margin: 0 auto }
 .roll .blank { display: block }
@@ -72,14 +72,14 @@ h3 { font-size: 21px; line-height: 1.2 }
 .overall .mark { height: 118px; margin: -8px auto 2px }
 .note { margin-top: 14px; font: 400 18px/1.35 var(--marker); font-kerning: none; color: var(--red); rotate: -1deg; transform-origin: left }
 
-.tests { margin-top: 4px }
+.tests { margin-top: 4px; --finals: max(98px, calc(var(--reals, 1) * 70px + 9px)) }
 .heads, .subject { display: grid; grid-template-columns: minmax(0, 8.2rem) minmax(0, 1fr) auto; column-gap: 12px; align-items: center }
 .heads { font-size: 14px; padding: 12px 0 6px }
-.heads span:last-child { width: calc(var(--reals, 1) * 70px + 9px); text-align: center; padding-left: 10px }
+.heads span:last-child { width: var(--finals); text-align: center; padding-left: 10px; white-space: nowrap }
 .subject { border-top: 1px solid var(--rule); padding: 8px 0 }
 .subject > b { font-size: 19px }
 .row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) }
-.real { display: flex; justify-content: flex-end; gap: 2px; border-left: 1px solid var(--rule); padding-left: 10px; width: calc(var(--reals, 1) * 70px + 9px) }
+.real { display: flex; justify-content: flex-end; gap: 2px; border-left: 1px solid var(--rule); padding-left: 10px; width: var(--finals) }
 .test { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; min-height: 68px; padding: 3px 0; width: 100% }
 .real .test { width: 68px }
 .test small { font-size: 14px; line-height: 1.2 }
@@ -152,11 +152,12 @@ footer { max-width: 1270px; margin: 0 auto; padding: 30px clamp(14px, 3vw, 44px)
   .top { grid-template-columns: minmax(0, 1fr) 7rem }
   .overall { width: 7rem; font-size: 13.5px } .overall .mark { height: 88px }
   .top p { grid-column: 1 / -1 }
-  .heads { display: none }
+  .tests { --finals: max(88px, calc(var(--reals, 1) * 56px + 7px)) }
+  .heads { grid-template-columns: minmax(0, 1fr) auto; column-gap: 0; padding-bottom: 5px } .heads span:first-child { display: none } .heads span:last-child { padding-left: 6px }
   .subject { grid-template-columns: minmax(0, 1fr); row-gap: 4px; padding: 12px 0 10px }
   .subject > b { display: flex; justify-content: space-between; align-items: baseline }
   .cells { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center }
-  .real { padding-left: 6px; width: calc(var(--reals, 1) * 56px + 7px) } .real .test { width: 54px }
+  .real { padding-left: 6px } .real .test { width: 54px }
   .test .mark { height: 34px } .blank { width: 34px; height: 34px }
   .test[aria-pressed="true"]::before { margin: 0 -31px }
   .line { grid-template-columns: minmax(0, 1fr) 56px; padding: 10px 0 } .line > b { grid-column: 1 } .line > div { grid-column: 1 } .line > .mark, .line > .blank { grid-column: 2; grid-row: 1 / span 2 }
@@ -168,7 +169,7 @@ footer { max-width: 1270px; margin: 0 auto; padding: 30px clamp(14px, 3vw, 44px)
 @media (max-width: 380px) { .test .mark { height: 30px } table.list { font-size: 13.5px } .list th, .list td { padding-right: 4px } }
 @media (max-width: 359px) {
   .test small { font-size: 12px } .test .mark { height: 28px } .test .blank { width: 30px; height: 30px }
-  .real { width: calc(var(--reals, 1) * 46px + 7px) } .real .test { width: 44px } .test[aria-pressed="true"]::before { margin: 0 -25px }
+  .tests { --finals: max(84px, calc(var(--reals, 1) * 46px + 7px)) } .real .test { width: 44px } .test[aria-pressed="true"]::before { margin: 0 -25px }
 }
 @media (min-width: 721px) { .cells { display: contents } }
 @media (max-width: 940px) { #class p { max-width: 62ch } }

@@ -40,6 +40,8 @@ The scale is in `report/grade.py` and on the site under "How the grades work". I
 - Every average is a plain one. The 2027 governors get a grade of their own that stays out of the 2028 card.
 - Numbers are marked as the page shows them, so 1.04 shown as 1.0 counts as 1.0.
 
+**Final grades are the ones that count**: what a forecast said before the vote, against what happened.
+
 **Practice grades are not a record.** They mark each site's own back-tests: today's methods on past elections, chosen by people who knew how those came out. The one exception is Tipping Point in 2020 and 2024, which averages forecasts its models' authors published before the vote.
 
 ## By hand

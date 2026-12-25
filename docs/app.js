@@ -116,14 +116,14 @@ const CARD = (() => {
     }
     const date = office === 'governor' && year === '2027' ? '2027-11-02' : D.election, left = until(date);
     if (r && r.status !== 'counting') {
-      const o = { pencil: r.status !== 'final' }, word = r.status === 'final' ? 'The real test. Every result is official, so this grade is final.' : 'The real test, graded in pencil. Every race is decided, but the last votes are still being counted. It can change until every result is official.';
+      const o = { pencil: r.status !== 'final' }, word = r.status === 'final' ? 'The final grade. Every result is official, so it can’t change.' : 'The final grade, still in pencil. Every race is decided, but the last votes are being counted. It can change until every result is official.';
       const before = r.before?.length ? `<div class="states"><h3>If the test had been earlier</h3><p class="small">The same results against what it said back then.</p><div class="lines">${r.before.map(b => `<div class="line"><b>${b.when}<small>${day(b.day)}</small></b><div><span class="hand">${headline(office, b.said, r.count[1])}</span></div>${mark(b.grade, b.day, o)}</div>`).join('')}</div></div>` : '';
       return `${head}<p>${word}</p><div class="lines">${r.lines.map(l => rowOf(line(l, r, office), l.g, o)).join('')}</div>${who === 'misery-and-momentum' ? '' : unit}${range(r.inside)}${halves(r, null, o)}${states(r, office, year, o)}${before}${others_}`;
     }
     const a = r?.said || n, locked = r || n.locked, extra = STUDENTS[who].later && !locked ? ' ' + STUDENTS[who].later : '';
-    const say = r ? `The real test. ${r.count[0]} of ${r.count[1]} ${office === 'president' ? 'states and districts' : 'races'} are decided so far. The grade goes up when the rest are in.`
-      : locked ? 'The real test. Pencils down: these are its final answers, as they stood at midnight before Election Day.'
-      : `${left ? `The real test, in ${left.toLocaleString('en')} day${left === 1 ? '' : 's'}.` : 'The real test is today.'} Its answers are in pencil because they can still change. They lock at midnight before the vote.${extra}`;
+    const say = r ? `This one is for the final grade. ${r.count[0]} of ${r.count[1]} ${office === 'president' ? 'states and districts' : 'races'} are decided so far. The grade goes up when the rest are in.`
+      : locked ? 'This one is for the final grade. Pencils down: these are its answers as they stood at midnight before Election Day.'
+      : `This one is for the final grade, and the vote is ${left ? `in ${left.toLocaleString('en')} day${left === 1 ? '' : 's'}` : 'today'}. Its answers are in pencil because they can still change. They lock at midnight before the vote.${extra}`;
     let lines = questions(office, a).map(q => rowOf(q));
     if (office === 'governor') {
       const P = n.places, names = Object.keys(P).sort(), when = k => { const d = day(k === 'LA' ? D.louisiana : date, { month: 'long', day: 'numeric' }); return P[k][2] && !locked ? `Locked. It voted ${d}` : `Votes ${d}`; };
@@ -142,10 +142,10 @@ const CARD = (() => {
     const S = D.students[who], T = Object.values(S.subjects).flatMap(s => Object.entries(s.practice).map(([y, m]) => ({ y, p: m.points, g: m.grade }))).sort((a, b) => b.p - a.p), best = T[0], worst = T.at(-1);
     if (S.real) return { A: 'Excellent work!', B: 'Good work.', C: 'Room to improve.', D: 'See me after class.', F: 'Let’s talk about this.' }[S.real[0][0]];
     if (best.g === 'A+' && worst.g === 'F' && T.filter(t => t.g !== 'A+').length === 1) return `Perfect, except for ${worst.y}!`;
-    if (S.practice[1] >= 3.65) return 'Great practice. Now do it for real.';
+    if (S.practice[1] >= 3.65) return 'Great practice. Now ace the final.';
     return `Nice work in ${best.y}. What happened in ${worst.y}?`;
   }
-  function reals(who, office) {                                 // the real tests of a subject: every one has a box, graded or not
+  function reals(who, office) {                                 // the final grades of a subject: every one has a box, graded or not
     const S = D.students[who].subjects[office]; return office === 'governor' ? Object.keys(S.now).sort() : [D.election.slice(0, 4)];
   }
   function show(who) {
@@ -155,7 +155,7 @@ const CARD = (() => {
       <div class="overall">${mark(big[0], who + 'final', { ring: true, write: true, pencil: !!early })}${S.real ? early ? 'Grade so far' : 'Final grade' : 'Practice average'}</div>
       <p>${M.takes} <a class="site" href="https://ka82205.github.io/${who}/">See the site</a></p></header>
       <p class="note">${comment(who)}</p>
-       <div class="tests" style="--reals:${Math.max(...Object.keys(S.subjects).map(o => reals(who, o).length))}"><div class="heads" aria-hidden="true"><span>Subject</span><span>Practice tests</span><span>For real</span></div>
+       <div class="tests" style="--reals:${Math.max(...Object.keys(S.subjects).map(o => reals(who, o).length))}"><div class="heads" aria-hidden="true"><span>Subject</span><span>Practice grades</span><span>Final grades</span></div>
       ${Object.entries(S.subjects).map(([office, s]) => `<div class="subject"><b>${OFFICE[office]}</b><div class="cells"><div class="row">${Object.entries(s.practice).map(([y, m]) => cell(office, y, m)).join('')}</div><div class="real">${reals(who, office).map(y => cell(office, y, s.real[y], true)).join('')}</div></div></div>`).join('')}</div>
       <p class="hush" role="status" id="say"></p><section class="paper" id="paper"></section>`;
   }
@@ -173,6 +173,7 @@ const CARD = (() => {
     const say = (v, s) => s.more ? `${v}${/%/.test(s.unit) ? '%' : ''}` : `${v}`, L = D.letters.slice(0, -1);
     const rows = Object.values(D.scale).map(s => `<tr><td>${s.what}<small>${s.who}, in ${s.unit}</small></td>${s.cuts.map(c => `<td>${c == null ? '' : say(c, s)}</td>`).join('')}</tr>`).join('');
     $('sheet').innerHTML = `<header class="top"><h2>How the grades work</h2></header><div class="rules">
+      <p><b>Final grades are the ones that count.</b> They mark what a forecast said before the vote against what happened. Practice grades run today’s methods on past elections, and those methods were built knowing how the elections came out.</p>
       <p><b>Pencil can change. Red marker can’t.</b> A forecast’s answers stay in pencil until midnight, Eastern time, as Election Day begins. Then they’re locked. Grades go up in pencil once every race is decided, and in red marker once every result is official, about seven weeks after the vote.</p>
       <p><b>The scale was set on December 24, 2026,</b> before any of these elections, and it won’t change. For a sense of it: copying the last election’s winner, vote and map would have averaged a C− since 2008.</p>
       <p><b>A forecast that gives odds is graded on the odds.</b> The more chance it gave to what happened, the better the letter. Exactly 50% is a C.</p>
