@@ -20,7 +20,8 @@ All times are Eastern.
 
 | When | What |
 |---|---|
-| Every three hours | Each site's forecast is read and shown in pencil |
+| Whenever the page is opened | Each site's forecast is read from the site itself and shown in pencil, as it stands there that minute |
+| Several times a day | The timed job reads the sites too: for the past grades, the names and the logos, and for a copy of the forecasts to show when a site cannot be reached |
 | Midnight as October 9, 2027 begins | Louisiana's governor race locks |
 | Midnight as November 2, 2027 begins | Kentucky's and Mississippi's lock |
 | Midnight as November 7, 2028 begins | Everything else locks |
@@ -38,7 +39,8 @@ The scale is in `report/grade.py` and on the site under "How the grades work". I
 - One state or race cannot do better than a D+ if the wrong winner was picked.
 - The report cards are not a ranking: The Margin is marked on every state, seat and race, Misery and Momentum on the winner alone.
 - Every average is a plain one. The 2027 governors get a grade of their own that stays out of the 2028 card.
-- Numbers are marked as the page shows them, so 1.04 shown as 1.0 counts as 1.0.
+- Every number is the one on the forecast's own site, worked out and rounded the way its page does it.
+- Numbers are marked as the page shows them, so a miss of 1.04, shown as 1.0, counts as 1.0. A miss is worked out before rounding, as on the sites, so it can look a tenth away from the gap between the two numbers beside it.
 
 **Final grades are the ones that count**: what a forecast said before the vote, against what happened.
 
@@ -67,11 +69,14 @@ If something has been out of reach for three days, `data/trouble.json` says what
 
 ## What is where
 
-- `docs/` is the site: plain HTML, CSS and JavaScript, no build step. `app.js` puts `data.json` on paper, `marks.js` draws the letters, `plane.js` grades MH370 in the browser.
-- `update.py` does everything on the timer. `report/feeds.py` reads the sites, `report/results.py` the results, `report/mark.py` marks one against the other.
+- `docs/` is the site: plain HTML, CSS and JavaScript, no build step. `app.js` puts `data.json` on paper, `live.js` puts what the sites say this minute over it, `marks.js` draws the letters, `plane.js` runs the MH370 site's own model in the browser and grades it.
+- `update.py` does everything on the timer. `report/feeds.py` reads the sites (the same way as `docs/live.js`; a test holds the two together), `report/practice.py` their back-tests, `report/results.py` the results, and `report/mark.py` marks one against the other.
 - `data/answers/` holds the forecasts: the latest, a dated copy each month (each week in the last hundred days), and the final ones. The dated copies are for "If the test had been earlier".
-- `data/practice/` is behind the past grades: it holds The Margin's Senate and House back-tests race by race. If its own tests are remade and these no longer add up to the totals on its Back-tests tab, the grade goes by the totals and the list of races is left out.
-- `docs/mh370/` is a copy of the MH370 forecast's own data and model. A new copy goes up only if it still runs here (`report/plane_check.js`).
+- The past grades of The Margin's Senate and House forecasts go race by race through the lists it keeps in `data/senate/backtest_races.csv` and `data/house/backtest_districts.csv`. If a list does not add up to the totals on its Back-tests tab, the grade goes by the totals and the list is left out.
+- `docs/mh370/` is a copy of the MH370 forecast's own data and model, for when the page cannot get them from that site. A new copy goes up only if it still runs here (`report/plane_check.js`).
+- Written here by hand: the one-line descriptions, the grading scale and its wording.
+
+**If one of the sites changes** what a number on its front page or record page stands for, or how it is rounded, change it in `report/feeds.py` and `docs/live.js` (forecasts) or `report/practice.py` (past tests) as well.
 
 ## Run it
 

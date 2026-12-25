@@ -3,9 +3,9 @@
 // Prints the best pin and, for a place given as degrees south and east, the four marks. Exits with an error if anything is not as it should be.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const [folder, lat, lon] = process.argv.slice(2), docs = path.join(__dirname, '..', 'docs'), read = (...p) => fs.readFileSync(path.join(...p), 'utf8');
-const code = [...['data.js', 'live.js', 'model.js'].map(f => read(folder, f)), ...['marks.js', 'plane.js'].map(f => read(docs, f))].join('\n;\n');
+const code = ['marks.js', 'plane.js'].map(f => read(docs, f)).join('\n;\n'), files = ['data.js', 'live.js', 'model.js'].map(f => read(folder, f));
 const D = JSON.parse(read(docs, 'data.json')), at = lat ? [Number(lat), Number(lon)] : null;
-const out = vm.runInNewContext(`${code}\n;(() => { const F = PLANE.test(D); return JSON.stringify({ pin: F.best, top: F.top, fresh: F.fresh, experts: F.experts.length, at: PLANE.marks(at || F.best), pinned: PLANE.marks(F.best) }); })()`, { D, at, console, Math }, { timeout: 60000 });
+const out = vm.runInNewContext(`${code}\n;(() => { const F = PLANE.test(D, files); return JSON.stringify({ pin: F.best, top: F.top, fresh: F.fresh, experts: F.experts.length, at: PLANE.marks(at || F.best), pinned: PLANE.marks(F.best) }); })()`, { D, at, files, console, Math }, { timeout: 60000 });
 const r = JSON.parse(out), need = (ok, why) => { if (!ok) { console.error(`The MH370 forecast does not work here: ${why}`); process.exit(1); } };
 need(r.pin[0] > 8 && r.pin[0] < 45 && r.pin[1] > 80 && r.pin[1] < 115, `the best pin is at ${r.pin}`);
 need(r.top > 0.001 && r.top < 1, `the best spot has odds of ${r.top}`);

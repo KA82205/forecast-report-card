@@ -1,17 +1,30 @@
-// The MH370 report card. mh370/ holds the crowd forecast's own data, model and live file, copied by update.py, so every number here is the one
-// its site gives. Until the plane is found people can try a spot; once it is, data.json carries the place and the copy stops at the day before.
+// The MH370 report card. It runs the crowd forecast's own data, model and live file, read from its site when the card is opened, so every number
+// here is the one that site gives. If they cannot be read, or no longer work with this page, the copy in mh370/ is used: update.py tries it before
+// it puts it there. Until the plane is found people can try a spot; once it is, data.json carries the place and only the copy counts, which then
+// stops at the day before.
 const PLANE = (() => {
   const { mark, cross } = MARKS, RAD = Math.PI / 180, NEAR = 25;       // miles that count as the spot, as on the forecast's own pin map
-  let F, D, was = null;
-  const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); document.body.append(s); });
+  let F, D, was = null, ARC, GRID, LAND, CLUES, SCAN_KEYS, START, TOP, STEP, ROWS, COLS, CELLS, ROW_LAT, COL_X, COVER, latest, pool, lonAt, forecast, bestBoxes, place;
   const miles = ([a, b], [c, d]) => 7917.5 * Math.asin(Math.sqrt(Math.sin((c - a) * RAD / 2) ** 2 + Math.cos(a * RAD) * Math.cos(c * RAD) * Math.sin((d - b) * RAD / 2) ** 2));
   const oneIn = p => p < 1e-4 ? 'under 1 in 10,000' : `1 in ${(1 / p < 100 ? Math.round(1 / p) : Number((1 / p).toPrecision(2))).toLocaleString('en')}`;
   const spot = ([la, lo]) => `${la.toFixed(1)}°S, ${lo.toFixed(1)}°E`;
   function letter(m, v) { const s = D.scale[m], x = s.whole ? Math.round(v) : Math.round(v * 10 + 1e-6) / 10, i = s.cuts.findIndex(c => c != null && (s.more ? x >= c : x <= c)); return i < 0 ? 'F' : D.letters[i]; }
 
-  let loading;
-  const ready = d => { D = d; return loading ||= setup(); };
-  async function setup() { for (const f of ['data', 'live', 'model']) await load(`mh370/${f}.js`); work(); }
+  let loading, using = '';
+  const ready = d => { D = d; return loading ||= setup().catch(e => { loading = null; throw e; }); };
+  const texts = base => Promise.all(['data', 'live', 'model'].map(async f => { const r = await fetch(`${base}${f}.js`, { cache: 'no-cache', signal: AbortSignal.timeout(9000) }); if (!r.ok) throw new Error(`${f}.js: ${r.status}`); return r.text(); }));
+  // Reads the forecast; true if it is another one than before.
+  async function setup() {
+    if (!D.mh370) try { const t = await texts('../mh370-crowd-forecast/'), key = t.join('\n'); if (key === using) return false; use(t); using = key; return true; } catch (e) { console.warn(`MH370: the saved copy is shown (${e.message})`); if (using) return false; }
+    use(await texts('mh370/')); return true;
+  }
+  function use(t) {
+    ({ ARC, GRID, LAND, CLUES, SCAN_KEYS, START, TOP, STEP, ROWS, COLS, CELLS, ROW_LAT, COL_X, COVER, latest, pool, lonAt, forecast, bestBoxes, place } = new Function(`${t.join('\n;\n')}\n;return { ARC, GRID, LAND, CLUES, SCAN_KEYS, START, TOP, STEP, ROWS, COLS, CELLS, ROW_LAT, COL_X, COVER, latest, pool, lonAt, forecast, bestBoxes, place };`)());
+    work(); const [la, lo] = F.best;
+    if (!(la > 8 && la < 45 && lo > 80 && lo < 115 && F.top > 0.001 && F.top < 1 && F.fresh > 0 && F.fresh < 1 && F.experts.length >= 5)) throw new Error('the forecast does not add up here');
+  }
+  // For a page that has been open for a while: true if the site has a new forecast.
+  const again = async d => { D = d; await loading; return (loading = setup().catch(() => false)); };
   function work() {
     const f = forecast(pool(Object.fromEntries(CLUES.map(c => [c, START[c] / 100]))), { glide: START.glide / 100, sonar: START.sonar / 100 });
     const best = bestBoxes(f.fresh, 1)[0], again = bestBoxes(f.missed, 1)[0], lons = ROW_LAT.map(lonAt), tx = [], ty = [];
@@ -86,11 +99,11 @@ const PLANE = (() => {
   const onLand = (la, lo) => LAND.some(r => { let on = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [x, y] = r[i], [u, v] = r[j]; if (y > -la !== v > -la && lo < (u - x) * (-la - y) / (v - y) + x) on = !on; } return on; });
   const line = ([q, said, fix], g) => `<div class="line"><div><b>${q}</b>${said ? `<span class="hand">${said}</span>` : ''}${fix ? `<span class="fix">${fix}</span>` : ''}</div>${g ? mark(g, q) : CARD.blank}</div>`;
 
-  async function show(sheet, d) {
+  async function show(sheet, d, keep) {
     await ready(d);
     const real = d.mh370;
-    was = real ? [real.lat, real.lon] : null;
-    sheet.innerHTML = `<header class="top"><h2><img src="logos/mh370.svg" alt="">MH370 crowd forecast</h2><div class="overall" id="p-all"></div>
+    was = real ? [real.lat, real.lon] : keep ? was : null;
+    sheet.innerHTML = `<header class="top"><h2><img src="logos/mh370.svg" alt="">${CARD.esc(d.names?.mh370 || 'MH370 crowd forecast')}</h2><div class="overall" id="p-all"></div>
       <p>Pools the experts’ guesses of where the plane went down into one map of odds. <a class="site" href="https://ka82205.github.io/mh370-crowd-forecast/">See the site</a></p></header>
       <div class="search"><div><div class="sea" id="sea" ${real ? '' : 'tabindex="0" role="application" aria-label="Map of the ocean west of Australia. Tap a spot, or use the arrow keys, to see the grades if the plane turned up there."'}><canvas></canvas><svg aria-hidden="true"></svg></div>
         <p class="small" style="margin-top:9px">Darker means likelier. The circles are the experts’ guesses.${real ? '' : ' <span id="p-tip" role="status"></span>'}</p>${real ? '' : '<button type="button" class="act" id="p-clear" hidden>Clear the map</button>'}</div>
@@ -114,5 +127,5 @@ const PLANE = (() => {
     box.addEventListener('keydown', e => { const m = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key], [la, lo] = was || [32, 97]; if (m) { e.preventDefault(); put(la + m[0] * 0.5, lo + m[1] * 0.5); } });
     $('p-clear').addEventListener('click', () => { was = null; fill(); });
   }
-  return { show, ready, marks, get F() { return F; }, test(d) { D = d; work(); return F; } };       // test: report/plane_check.js
+  return { show, ready, again, marks, get F() { return F; }, test(d, t) { D = d; use(t); return F; } };       // test: report/plane_check.js
 })();

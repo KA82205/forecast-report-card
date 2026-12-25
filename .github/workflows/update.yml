@@ -3,9 +3,9 @@ run-name: "${{ github.event_name == 'schedule' && 'Check: schedule' || github.ev
 
 on:
   schedule:
-    # Every three hours. It does not have to be on time: a final answer is read from the version of a site's repository that stood at midnight,
-    # whenever this gets to it.
-    - cron: "45 */3 * * *"
+    # Twice an hour, because GitHub leaves out most of the times on a list like this. None of them has to be on time: the page reads the forecasts
+    # from the sites by itself, and a final answer is read from the version of a site's repository that stood at midnight, whenever this gets to it.
+    - cron: "17,47 * * * *"
   workflow_dispatch:
     inputs:
       source:

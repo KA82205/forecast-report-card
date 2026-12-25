@@ -17,6 +17,7 @@ mark() returns {'lines': [...], 'grade', 'points', 'places': {...}, 'wrong': [..
 a name in grade.SCALE), what was said, what happened, how far off and the letter ('g').
 """
 import math
+from decimal import ROUND_HALF_UP, Decimal
 
 from . import grade as G
 
@@ -30,26 +31,27 @@ def side(p):
 
 
 def r1(v):
-    """To one decimal, halves away from nought, as the page and grade.letter() round."""
-    return None if v is None else math.copysign(math.floor(10 * abs(v) + 0.5 + 1e-9) / 10, v) + 0.0
+    """To one decimal as a web page prints it (JavaScript's toFixed): the nearest to the number as the computer holds it, a true half away from nought."""
+    return None if v is None else float(Decimal(v).quantize(Decimal('0.1'), ROUND_HALF_UP)) + 0.0
 
 
 def _chance(m, a, won):
     """The mark for a chance: how much of it was on the side that won. The side named is the likelier one."""
-    c = a['chance']; got = c[won]
-    ahead = 'D' if c['D'] > c['R'] else 'R' if c['R'] > c['D'] else None
-    return {'m': 'chance', 'about': m, 'side': ahead, 'p': r1(max(c['D'], c['R'])), 'won': won, 'got': r1(got), 'right': ahead == won, 'g': G.letter('chance', got)}
+    c = a['chance']; ahead = 'D' if c['D'] > c['R'] else 'R' if c['R'] > c['D'] else None
+    return {'m': 'chance', 'about': m, 'side': ahead, 'p': max(c['D'], c['R']), 'won': won, 'got': c[won], 'right': ahead == won, 'g': G.letter('chance', c[won])}
 
 
-def _miss(m, said, was, digits=1):
-    """A miss, taken between the two numbers as the page shows them, so that anyone who subtracts them gets the same."""
-    f = (lambda v: int(math.floor(v + 0.5))) if digits == 0 else r1
-    said, was = f(said), f(was); off = f(abs(said - was))
+def _miss(m, said, was, whole=False):
+    """A miss. Votes and seats are whole numbers. Shares of the vote are told apart before either is rounded, as the sites do it, so the miss can be
+    a tenth away from the gap between the two numbers printed; a gap of 0.05 that the computer holds as a hair less counts as 0.1."""
+    if whole: said, was = (int(math.floor(v + 0.5)) for v in (said, was))
+    off = abs(said - was) if whole else r1(abs(said - was) + 1e-9)
     return {'m': m, 'said': said, 'was': was, 'off': off, 'g': G.letter(m, off)}
 
 
-def _inside(rng, was):
-    return None if not rng or was is None or rng[0] is None else {'lo': r1(rng[0]), 'hi': r1(rng[1]), 'in': bool(rng[0] - 1e-9 <= was <= rng[1] + 1e-9)}
+def _inside(rng, was, whole=False):
+    f = (lambda v: int(math.floor(v + 0.5))) if whole else r1
+    return None if not rng or was is None or rng[0] is None else {'lo': f(rng[0]), 'hi': f(rng[1]), 'in': bool(rng[0] - 1e-9 <= was <= rng[1] + 1e-9)}
 
 
 def _places(kind, answer, result, only=None):
@@ -60,7 +62,7 @@ def _places(kind, answer, result, only=None):
         if not a or (only and k not in only) or w.get('won') not in ('D', 'R', 'I'): continue
         p = a.get('p'); pick = side(p if p is not None and p != 50 else (a['said'] if kind == 'state' else 50 + a['said'] / 2))
         was = w.get('was'); right = pick == ('D' if w['won'] == 'I' else w['won'])
-        q = {'said': r1(a['said']), 'was': r1(was), 'won': w['won'], 'p': r1(p), 'right': right}
+        q = {'said': a['said'], 'was': was, 'won': w['won'], 'p': r1(p), 'right': right}
         if was is not None:
             q['off'] = r1(abs(q['said'] - q['was'])); q['g'] = G.letter_one(kind, q['off'], right)
             if a.get('lo') is not None: q['in'] = bool(a['lo'] - 1e-9 <= was <= a['hi'] + 1e-9)
@@ -88,15 +90,15 @@ def mark(office, answer, result):
         if answer.get('vote') is not None and result.get('vote') is not None:
             lines.append(_miss('vote', answer['vote'], result['vote'])); ranges['vote'] = _inside(answer.get('vote_range'), result['vote'])
         if answer.get('ev') is not None and result.get('ev') is not None:
-            lines.append(_miss('ev', answer['ev'], result['ev'], 0)); ranges['ev'] = _inside(answer.get('ev_range'), result['ev'])
+            lines.append(_miss('ev', answer['ev'], result['ev'], True)); ranges['ev'] = _inside(answer.get('ev_range'), result['ev'], True)
         places = _places('state', answer, result); st = {k: v for k, v in places.items() if k in STATES50}
         if len(st) == 50:
             right = sum(v['right'] for v in st.values()); o = _over(st)
             lines.append({'m': 'states', 'right': right, 'of': 50, 'g': G.letter('states', 2 * right)})
-            lines.append({'m': 'state_miss', 'off': r1(o['miss']), 'g': G.letter('state_miss', o['miss'])}); extra = o
+            lines.append({'m': 'state_miss', 'off': r1(o['miss']), 'g': G.letter('state_miss', r1(o['miss']))}); extra = o
     else:
         if answer.get('seats') is not None and result.get('seats') is not None:
-            lines.append(_miss('house_seats' if office == 'house' else 'seats', round(answer['seats']), result['seats'], 0)); ranges['seats'] = _inside(answer.get('seats_range'), result['seats'])
+            lines.append(_miss('house_seats' if office == 'house' else 'seats', answer['seats'], result['seats'], True)); ranges['seats'] = _inside(answer.get('seats_range'), result['seats'], True)
         places = _places('race', answer, result)
         if office == 'house': places = {k: v for k, v in places.items() if v['was'] is not None}      # only districts both parties ran in
         if places:
@@ -104,7 +106,7 @@ def mark(office, answer, result):
             lines.append({'m': m, 'right': right, 'of': n, 'g': G.letter(m, 100 * right / n)})
             if o:
                 k = 'governor_miss' if office == 'governor' else 'race_miss'
-                lines.append({'m': k, 'off': r1(o['miss']), 'g': G.letter(k, o['miss'])}); extra = o
+                lines.append({'m': k, 'off': r1(o['miss']), 'g': G.letter(k, r1(o['miss']))}); extra = o
     got = G.average([l['g'] for l in lines])
     out = {'lines': lines, 'grade': got[0] if got else None, 'points': got[1] if got else None, 'places': places,
            'wrong': sorted(k for k, v in places.items() if not v['right']), 'ranges': {k: v for k, v in ranges.items() if v}}

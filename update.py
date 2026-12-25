@@ -1,7 +1,8 @@
-"""Keeps the report card up to date. Run every few hours by .github/workflows/update.yml.
+"""Keeps the report card up to date. Run about twice an hour by .github/workflows/update.yml.
 
     1. Reads each site's forecast as it stands and keeps it (data/answers/latest.json, and a dated copy each month, each week in the last
-       hundred days).
+       hundred days), with what the site calls itself and its logo. The page also reads the forecasts by itself when it opens (docs/live.js), so
+       it does not wait for this.
     2. Pencils down: what a site's forecast said at midnight Eastern, as an election day begins, becomes its final answer
        (data/answers/final.json). It is taken from the history of that site's repository, so it does not matter when this runs, or from the
        last copy kept here if that cannot be read. It is written once and never changed.
@@ -24,7 +25,7 @@ from report import feeds as F, grade as G, mark as M, practice as P, results as 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EASTERN = ZoneInfo('America/New_York')
 ELECTION = '2028-11-07'
-EARLIER = {('the-margin/governor/2027', 'LA'): '2027-10-09'}          # Louisiana votes in October; a second round, if needed, is on November 20
+EARLIER = {('the-margin/governor/2027', 'LA'): '2027-10-09'}          # Louisiana votes in October, for when The Margin no longer says so: it moves on to a second round on November 20 if one is needed
 STUDENTS = ['the-margin', 'tipping-point', 'misery-and-momentum', 'two-pillars']
 # how many marks a full test has, so a half-counted election is not given a grade
 MARKS = {'the-margin/president': 5, 'the-margin/senate': 4, 'the-margin/house': 4, 'the-margin/governor': 3, 'tipping-point/president': 5,
@@ -61,7 +62,7 @@ def lock(final, asof, now, today):
     done, due = [], []
     for key, a in today.items():
         day = a.get('election', ELECTION)
-        if '/governor/' in key: due += [(midnight(EARLIER.get((key, s)) or v.get('day') or day), key, s) for s, v in a['places'].items() if s not in (final.get(key) or {'places': {}})['places']]
+        if '/governor/' in key: due += [(midnight(v.get('day') or EARLIER.get((key, s)) or day), key, s) for s, v in a['places'].items() if s not in (final.get(key) or {'places': {}})['places']]
         elif key not in final: due.append((midnight(day), key, None))
     for at in sorted({d[0] for d in due if now >= d[0]}):
         answers, read, commits = asof(at)
@@ -69,7 +70,7 @@ def lock(final, asof, now, today):
             a = answers.get(key) or today[key]; stamp = {'locked': at.isoformat(), 'kept': read, 'late': dt.datetime.fromisoformat(read) > at, 'commit': commits.get(key.split('/')[0])}
             if s is None: final[key] = dict(a, **stamp); done.append(key); continue
             f = final.setdefault(key, {'election': a['election'], 'places': {}}); f['places'][s] = dict(a['places'].get(s) or today[key]['places'][s], **stamp); done.append(f'{key} {s}')
-            if set(today[key]['places']) <= set(f['places']): f['seats'] = int(round(sum(v['p'] for v in f['places'].values()) / 100)); f['as_of'] = a['as_of']
+            if set(today[key]['places']) <= set(f['places']): f['seats'] = F.whole(sum(v['p'] for v in f['places'].values()) / 100); f['as_of'] = a['as_of']
     return done
 
 
@@ -125,7 +126,7 @@ def real_tests(final, results, folder):
 
 def answer(a):
     """What a forecast says, for the page."""
-    out = {k: a[k] for k in ('as_of', 'chance', 'call', 'vote', 'vote_range', 'ev', 'ev_range', 'seats', 'seats_range', 'final') if a.get(k) is not None}
+    out = {k: a[k] for k in ('as_of', 'chance', 'call', 'vote', 'vote_range', 'ev', 'ev_range', 'seats', 'seats_range', 'final', 'due') if a.get(k) is not None}
     if a.get('parts'): out['parts'] = {k: q['vote'] for k, q in a['parts'].items()}
     return out
 
@@ -138,7 +139,7 @@ def compact(m, office, everything):
     return q
 
 
-def page(now, answers, final, practice, real, mh370):
+def page(now, answers, final, practice, real, mh370, names):
     students = {}
     for s in STUDENTS:
         subjects = {}
@@ -150,9 +151,9 @@ def page(now, answers, final, practice, real, mh370):
                    'real': {(final[k].get('election') or ELECTION)[:4]: compact(m, office, True) for k, m in real.items() if '/'.join(k.split('/')[:2]) == key}}
             if office == 'governor':
                 sub['now'] = {}
-                for k, a in now_.items():                                        # a race that is locked shows its locked answer; the third number says so
+                for k, a in now_.items():                                        # a race that is locked shows its locked answer, and the third number says so; the fourth is its day
                     f = (final.get(k) or {}).get('places', {}); every = {**a['places'], **f}; all_in = 'seats' in (final.get(k) or {})
-                    sub['now'][k.split('/')[2]] = dict(answer(final[k] if all_in else a), locked=all_in, places={x: [v['said'], v['p'], int(x in f)] for x, v in sorted(every.items())})
+                    sub['now'][k.split('/')[2]] = dict(answer(final[k] if all_in else a), locked=all_in, places={x: [v['said'], v['p'], int(x in f), v.get('day') or EARLIER.get((k, x)) or a['election']] for x, v in sorted(every.items())})
             else:
                 sub['now'] = dict(answer(final.get(key) or now_[key]), locked=key in final)
             subjects[office] = sub
@@ -162,8 +163,23 @@ def page(now, answers, final, practice, real, mh370):
         mean = lambda q: sum(q) / len(q)
         students[s] = {'subjects': subjects, 'practice': [near(mean(pr)), round(mean(pr), 2)] if pr else None,
                        'real': [near(mean(rl)), round(mean(rl), 2)] if rl and len(rl) == len(subjects) else None}
-    return {'made': now.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'election': ELECTION, 'louisiana': EARLIER[('the-margin/governor/2027', 'LA')],
+    return {'made': now.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'election': ELECTION, 'names': names,
             'letters': G.LETTERS, 'points': G.POINTS, 'scale': G.SCALE, 'scale_one': G.SCALE_ONE, 'students': students, 'mh370': mh370}
+
+
+def looks(read, out, old, say):
+    """{'the-margin': 'The Margin', ..., 'mh370': ...}: what each site calls itself today, and its logo, put in docs/logos/. A site that cannot be
+    read keeps the name and the logo it has here."""
+    names = {}
+    for who in STUDENTS + ['mh370']:
+        try: name, logo = F.looks(read, 'mh370-crowd-forecast' if who == 'mh370' else who)
+        except F.Bad as e:
+            say(f'::warning::the name and logo of {who}: kept as they were ({e})')
+            if who in (old or {}): names[who] = old[who]
+            continue
+        names[who] = name; p = os.path.join(out, 'docs', 'logos', who + '.svg'); os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, 'w', encoding='utf-8') as f: f.write(logo)
+    return names
 
 
 # ------------------------------------------------------------------------------------------------------------------ MH370
@@ -184,8 +200,9 @@ def works(files):
 
 
 def plane(read, out, today, say):
-    """Copies the MH370 site's data, model and live file for the page to run. A dated copy is kept whenever the scans or the forecast change, so
-    that once the plane is found the forecast from before that day can be put back."""
+    """Copies the MH370 site's data, model and live file, which the page runs when it cannot get them from the site itself. A dated copy is kept
+    whenever the scans or the forecast change, so that once the plane is found the forecast from before that day can be put back. The ship moving
+    changes neither, so the copy waits for the next thing that does."""
     keep, show = os.path.join(out, 'data', 'mh370'), os.path.join(out, 'docs', 'mh370'); names = ('data.js', 'model.js', 'live.js')
     found = load(os.path.join(out, 'data', 'found.json')); os.makedirs(show, exist_ok=True)
     days = sorted(os.path.basename(p) for p in glob.glob(os.path.join(keep, '2*')) if os.path.isdir(p))
@@ -199,16 +216,18 @@ def plane(read, out, today, say):
         F.need('const GUESSES=' in new['data.js'] and 'function forecast(' in new['model.js'] and 'const LIVE=' in new['live.js'], 'the files do not look right')
         F.need(works(new), 'it no longer runs on this page: report/plane_check.js says why')
     except F.Bad as e: say(f'::warning::MH370: kept the last copy ({e})'); return None
-    old = {}
-    if days:
+    def differs(folder):
+        """Whether a copy would give other odds than the site does now, or is not there."""
+        old = {}
         for n in names:
-            with open(os.path.join(keep, days[-1], n), encoding='utf-8') as f: old[n] = f.read()
-    if not old or any(old[n] != new[n] for n in names[:2]) or season(old['live.js']) != season(new['live.js']):
-        d = os.path.join(keep, str(today)); os.makedirs(d, exist_ok=True)
+            try:
+                with open(os.path.join(folder, n), encoding='utf-8') as f: old[n] = f.read()
+            except FileNotFoundError: return True
+        return any(old[n] != new[n] for n in names[:2]) or season(old['live.js']) != season(new['live.js'])
+    for d in ([] if days and not differs(os.path.join(keep, days[-1])) else [os.path.join(keep, str(today))]) + ([show] if differs(show) else []):
+        os.makedirs(d, exist_ok=True)
         for n in names:
             with open(os.path.join(d, n), 'w', encoding='utf-8') as f: f.write(new[n])
-    for n in names:
-        with open(os.path.join(show, n), 'w', encoding='utf-8') as f: f.write(new[n])
     return None
 
 
@@ -238,13 +257,13 @@ def main(argv=None):
 
     # 1 and 2: pencils down first, from what was kept before; then today's answers
     kept = load(os.path.join(A, 'latest.json')) or {}; final = load(os.path.join(A, 'final.json'), {})
-    current = F.current(read, kept.get('answers'), say)
+    current = F.current(read, kept.get('answers'), say, now)
     F.need(set(MARKS) <= {'/'.join(k.split('/')[:2]) for k in current}, 'a site has never been read; nothing to show for it yet')
     def asof(at):
         """The answers as they stood at a moment: from the history of the sites' repositories, or else the last ones kept here before it."""
         last, when = (kept['answers'], kept['read']) if kept else (current, stamp)
         if o.src: return last, when, {}
-        then = F.web_at(at); return F.current(then, last, say), when if len(then.commits) < len(STUDENTS) else at.isoformat(), then.commits
+        then = F.web_at(at); return F.current(then, last, say, at), when if len(then.commits) < len(STUDENTS) else at.isoformat(), then.commits
     # The Margin drops a governor's race once it is decided, so one it listed the last time is still due to be locked
     was = lambda k: ((kept.get('answers') or {}).get(k) or {}).get('places', {})
     done = lock(final, asof, now, {k: dict(a, places={**was(k), **a['places']}) if '/governor/' in k else a for k, a in current.items()})
@@ -271,11 +290,11 @@ def main(argv=None):
     real = real_tests(whole, results, A)
 
     # 4 and 5
-    found = plane(read, out, today, say)
+    path = os.path.join(out, 'docs', 'data.json'); old = load(path); names = looks(read, out, (old or {}).get('names'), say); found = plane(read, out, today, say)
     prac = P.tests(read, last=load(os.path.join(out, 'data', 'practice', 'marked.json')), say=say)
     F.need(set(prac) == set(MARKS), 'a practice test is missing'); save(os.path.join(out, 'data', 'practice', 'marked.json'), prac, separators=(',', ':'))
     alert = trouble(os.path.join(out, 'data', 'trouble.json'), warn, today)
-    D = page(now, current, final, prac, real, found); path = os.path.join(out, 'docs', 'data.json'); old = load(path)
+    D = page(now, current, final, prac, real, found, names)
     if old and {k: v for k, v in old.items() if k != 'made'} == json.loads(json.dumps({k: v for k, v in D.items() if k != 'made'})):
         hours = (now - dt.datetime.fromisoformat(old['made'].replace('Z', '+00:00'))).total_seconds() / 3600
         if hours < 20: print('Nothing new.'); tell(what='nothing new', alert=alert); return 0                   # the date on the page is renewed about once a day
