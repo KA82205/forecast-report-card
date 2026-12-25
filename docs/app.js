@@ -36,7 +36,7 @@ const CARD = (() => {
     switch (l.m) {
       case 'chance': return [WHO[l.about], l.side ? `${PARTY[l.side]}, ${pct(l.p)}% chance` : 'A dead heat', l.won && `${l.right ? 'Right. ' : ''}${PARTY[l.won]} won${l.about === 'president' ? '' : ' it'}.${l.right ? '' : ` It gave them ${pct(l.got)}%.`}`];
       case 'call': return [WHO.president, PARTY[l.side], l.won && (l.right ? 'Right.' : `${PARTY[l.won]} won.`)];
-      case 'vote': { const s = l.said >= 50 ? 'D' : 'R', of = v => (s === 'D' ? v : 100 - v).toFixed(1), r = m.ranges?.vote; return ['National vote', `${PARTY[s]} ${of(l.said)}%`, l.was != null && (l.off ? `They got ${of(l.was)}%. Off by ${l.off.toFixed(1)}.` : 'Exactly right.') + (r && !r.in ? ' That’s outside its range.' : '')]; }
+      case 'vote': { const even = l.said === 50, s = l.said >= 50 ? 'D' : 'R', of = v => (s === 'D' ? v : 100 - v).toFixed(1), r = m.ranges?.vote; return ['National vote', even ? 'Even, 50.0% each' : `${PARTY[s]} ${of(l.said)}%`, l.was != null && (l.off ? `${even ? PARTY.D : 'They'} got ${of(l.was)}%. Off by ${l.off.toFixed(1)}.` : 'Exactly right.') + (r && !r.in ? ' That’s outside its range.' : '')]; }
       case 'ev': return ['Electoral votes', ...counted(l, 269, 538, v => v, 'got', m.ranges?.ev)];
       case 'seats': return office === 'governor' ? ['Races won', ...counted(l, n / 2, n, v => v, 'won', m.ranges?.seats)] : ['Senate seats', ...counted(l, 50, 100, v => v, 'got', m.ranges?.seats)];
       case 'house_seats': return ['House seats', ...counted(l, 218, 435, v => v, 'got', m.ranges?.seats)];
