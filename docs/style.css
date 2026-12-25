@@ -12,8 +12,8 @@
   --loop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M72 8C48-2 14 9 6 42 0 76 26 98 54 96 85 94 99 66 95 38 90 12 62 1 33 7' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   --print: "Report Schola", "Century Schoolbook", Georgia, serif; --hand: Handlee, "Comic Sans MS", cursive; --marker: "Permanent Marker", "Marker Felt", cursive;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --desk: #231a47; --on-desk: #f0eaff; --paper: #dbdad4; --shade: rgb(0 0 0 / .55) } }
-:root[data-theme="dark"] { color-scheme: dark; --desk: #231a47; --on-desk: #f0eaff; --paper: #dbdad4; --shade: rgb(0 0 0 / .55) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --desk: #231a47; --on-desk: #f0eaff; --paper: #ebe9e3; --shade: rgb(0 0 0 / .55) } }
+:root[data-theme="dark"] { color-scheme: dark; --desk: #231a47; --on-desk: #f0eaff; --paper: #ebe9e3; --shade: rgb(0 0 0 / .55) }
 
 * { box-sizing: border-box; min-width: 0 }
 html { scroll-padding-top: 14px; -webkit-text-size-adjust: 100% }
