@@ -104,15 +104,15 @@ const CARD = (() => {
 
   // ---------- one test ----------
   const LONG = { president: 'presidential election', senate: 'Senate races', house: 'House races', governor: 'governor races' };
-  const practiced = (who, office, y) => who === 'tipping-point' ? (y >= 2020 ? 'Practice. This averages the two forecasts its models’ authors published before that election.' : 'Practice. Both models were run with only the elections before this one.')
-    : who === 'misery-and-momentum' ? 'Practice. This is the call on the figures that were out by Election Day.' : who === 'two-pillars' ? 'Practice. This is its estimate right before the vote.'
-    : office === 'president' ? 'Practice. This is today’s method run on the day before the election.' : `Practice. This is today’s method on the last day, after learning only from other elections.`;
+  const looked = (who, office, y) => 'A past grade: ' + (who === 'tipping-point' ? (y >= 2020 ? 'the average of the two forecasts its models’ authors published before that election.' : 'both models, run with only the elections before this one.')
+    : who === 'misery-and-momentum' ? 'its call on the figures that were out by Election Day.' : who === 'two-pillars' ? 'its estimate right before the vote.'
+    : office === 'president' ? 'today’s method, run as of the day before the election.' : 'today’s method on the last day, after learning only from other elections.');
   function paper(who, office, year) {
     const S = D.students[who].subjects[office], t = S.practice[year], r = S.real[year], n = office === 'governor' ? S.now[year] : S.now, head = `<h3>The ${year} ${LONG[office]}</h3>`;
     const unit = `<p class="small">Misses are in points of ${office === 'president' ? 'the two-party vote' : 'margin, the gap between the two sides'}.</p>`, others_ = office === 'president' ? others(who, year) : '';
     const range = m => m ? `<p class="small">The result fell inside its range in ${m[0]} of ${m[1]} ${{ president: 'states', house: 'districts' }[office] || 'races'}. About ${Math.round(m[1] * (who === 'tipping-point' ? 0.9 : 0.8))} would be right.</p>` : '';
     if (t) {
-      return `${head}<p>${practiced(who, office, year)}</p><div class="lines">${t.lines.map(l => rowOf(line(l, t, office), l.g)).join('')}</div>${who === 'misery-and-momentum' ? '' : unit}${range(t.inside)}${halves(t)}${office !== 'president' && !Object.keys(t.places).length ? `<p class="small">The Margin gives this test as totals, so there is no list of ${office === 'house' ? 'districts' : 'races'}.</p>` : states(t, office, year)}${others_}`;
+      return `${head}<p>${looked(who, office, year)}</p><div class="lines">${t.lines.map(l => rowOf(line(l, t, office), l.g)).join('')}</div>${who === 'misery-and-momentum' ? '' : unit}${range(t.inside)}${halves(t)}${office !== 'president' && !Object.keys(t.places).length ? `<p class="small">The Margin gives this test as totals, so there is no list of ${office === 'house' ? 'districts' : 'races'}.</p>` : states(t, office, year)}${others_}`;
     }
     const date = office === 'governor' && year === '2027' ? '2027-11-02' : D.election, left = until(date);
     if (r && r.status !== 'counting') {
@@ -137,14 +137,6 @@ const CARD = (() => {
   }
 
   // ---------- one report card ----------
-  const near = v => D.letters.reduce((a, b) => Math.abs(D.points[b] - v) < Math.abs(D.points[a] - v) ? b : a);
-  function comment(who) {
-    const S = D.students[who], T = Object.values(S.subjects).flatMap(s => Object.entries(s.practice).map(([y, m]) => ({ y, p: m.points, g: m.grade }))).sort((a, b) => b.p - a.p), best = T[0], worst = T.at(-1);
-    if (S.real) return { A: 'Excellent work!', B: 'Good work.', C: 'Room to improve.', D: 'See me after class.', F: 'Let’s talk about this.' }[S.real[0][0]];
-    if (best.g === 'A+' && worst.g === 'F' && T.filter(t => t.g !== 'A+').length === 1) return `Perfect, except for ${worst.y}!`;
-    if (S.practice[1] >= 3.65) return 'Great practice. Now ace the final.';
-    return `Nice work in ${best.y}. What happened in ${worst.y}?`;
-  }
   function reals(who, office) {                                 // the final grades of a subject: every one has a box, graded or not
     const S = D.students[who].subjects[office]; return office === 'governor' ? Object.keys(S.now).sort() : [D.election.slice(0, 4)];
   }
@@ -152,10 +144,9 @@ const CARD = (() => {
     const S = D.students[who], M = STUDENTS[who], early = S.real && Object.values(S.subjects).some(s => Object.values(s.real).some(r => r.status === 'early')), big = S.real || S.practice;
     const cell = (office, y, m, real) => `<button type="button" class="test" data-t="${office}-${y}" aria-pressed="false" aria-label="${OFFICE[office]} ${y}, ${m?.grade ? MARKS.inWords(m.grade) : 'not graded yet'}"><small>${y}</small>${m?.grade ? mark(m.grade, who + office + y, { pencil: real && m.status !== 'final', width: real && m.status !== 'final' ? 9 : 13 }) : blank}</button>`;
     $('sheet').innerHTML = `<header class="top"><h2><img src="logos/${who}.svg" alt="">${M.name}</h2>
-      <div class="overall">${mark(big[0], who + 'final', { ring: true, write: true, pencil: !!early })}${S.real ? early ? 'Grade so far' : 'Final grade' : 'Practice average'}</div>
+      <div class="overall">${mark(big[0], who + 'final', { ring: true, write: true, pencil: !!early })}${S.real ? early ? 'Grade so far' : 'Final grade' : 'Past grades'}</div>
       <p>${M.takes} <a class="site" href="https://ka82205.github.io/${who}/">See the site</a></p></header>
-      <p class="note">${comment(who)}</p>
-       <div class="tests" style="--reals:${Math.max(...Object.keys(S.subjects).map(o => reals(who, o).length))}"><div class="heads" aria-hidden="true"><span>Subject</span><span>Practice grades</span><span>Final grades</span></div>
+       <div class="tests" style="--reals:${Math.max(...Object.keys(S.subjects).map(o => reals(who, o).length))}"><div class="heads" aria-hidden="true"><span>Subject</span><span>Past grades</span><span>Final grades</span></div>
       ${Object.entries(S.subjects).map(([office, s]) => `<div class="subject"><b>${OFFICE[office]}</b><div class="cells"><div class="row">${Object.entries(s.practice).map(([y, m]) => cell(office, y, m)).join('')}</div><div class="real">${reals(who, office).map(y => cell(office, y, s.real[y], true)).join('')}</div></div></div>`).join('')}</div>
       <p class="hush" role="status" id="say"></p><section class="paper" id="paper"></section>`;
   }
@@ -173,7 +164,7 @@ const CARD = (() => {
     const say = (v, s) => s.more ? `${v}${/%/.test(s.unit) ? '%' : ''}` : `${v}`, L = D.letters.slice(0, -1);
     const rows = Object.values(D.scale).map(s => `<tr><td>${s.what}<small>${s.who}, in ${s.unit}</small></td>${s.cuts.map(c => `<td>${c == null ? '' : say(c, s)}</td>`).join('')}</tr>`).join('');
     $('sheet').innerHTML = `<header class="top"><h2>How the grades work</h2></header><div class="rules">
-      <p><b>Final grades are the ones that count.</b> They mark what a forecast said before the vote against what happened. Practice grades run today’s methods on past elections, and those methods were built knowing how the elections came out.</p>
+      <p><b>Final grades are the ones that count.</b> They mark what a forecast said before the vote against what happened. Past grades run today’s methods on past elections, and those methods were built knowing how the elections came out.</p>
       <p><b>Pencil can change. Red marker can’t.</b> A forecast’s answers stay in pencil until midnight, Eastern time, as Election Day begins. Then they’re locked. Grades go up in pencil once every race is decided, and in red marker once every result is official, about seven weeks after the vote.</p>
       <p><b>The scale was set on December 24, 2026,</b> before any of these elections, and it won’t change. For a sense of it: copying the last election’s winner, vote and map would have averaged a C− since 2008.</p>
       <p><b>A forecast that gives odds is graded on the odds.</b> The more chance it gave to what happened, the better the letter. Exactly 50% is a C.</p>
@@ -229,5 +220,5 @@ const CARD = (() => {
   });
   fetch('data.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { D = d; roll(); addEventListener('hashchange', turn); return turn(); })
     .catch(e => { console.error(e); $('sheet').innerHTML = '<p>The grades could not be loaded. Reload the page to try again.</p>'; });
-  return { esc, near: v => near(v), blank, rowOf, get data() { return D; } };
+  return { esc, blank };
 })();

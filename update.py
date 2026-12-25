@@ -69,7 +69,7 @@ def lock(final, asof, now, today):
             a = answers.get(key) or today[key]; stamp = {'locked': at.isoformat(), 'kept': read, 'late': dt.datetime.fromisoformat(read) > at, 'commit': commits.get(key.split('/')[0])}
             if s is None: final[key] = dict(a, **stamp); done.append(key); continue
             f = final.setdefault(key, {'election': a['election'], 'places': {}}); f['places'][s] = dict(a['places'].get(s) or today[key]['places'][s], **stamp); done.append(f'{key} {s}')
-            if len(f['places']) == len(today[key]['places']): f['seats'] = int(round(sum(v['p'] for v in f['places'].values()) / 100)); f['as_of'] = a['as_of']
+            if set(today[key]['places']) <= set(f['places']): f['seats'] = int(round(sum(v['p'] for v in f['places'].values()) / 100)); f['as_of'] = a['as_of']
     return done
 
 
@@ -151,8 +151,8 @@ def page(now, answers, final, practice, real, mh370):
             if office == 'governor':
                 sub['now'] = {}
                 for k, a in now_.items():                                        # a race that is locked shows its locked answer; the third number says so
-                    f = (final.get(k) or {}).get('places', {}); all_in = len(f) == len(a['places'])
-                    sub['now'][k.split('/')[2]] = dict(answer(final[k] if all_in else a), locked=all_in, places={x: [f.get(x, v)['said'], f.get(x, v)['p'], int(x in f)] for x, v in a['places'].items()})
+                    f = (final.get(k) or {}).get('places', {}); every = {**a['places'], **f}; all_in = 'seats' in (final.get(k) or {})
+                    sub['now'][k.split('/')[2]] = dict(answer(final[k] if all_in else a), locked=all_in, places={x: [v['said'], v['p'], int(x in f)] for x, v in sorted(every.items())})
             else:
                 sub['now'] = dict(answer(final.get(key) or now_[key]), locked=key in final)
             subjects[office] = sub
@@ -245,7 +245,9 @@ def main(argv=None):
         last, when = (kept['answers'], kept['read']) if kept else (current, stamp)
         if o.src: return last, when, {}
         then = F.web_at(at); return F.current(then, last, say), when if len(then.commits) < len(STUDENTS) else at.isoformat(), then.commits
-    done = lock(final, asof, now, current)
+    # The Margin drops a governor's race once it is decided, so one it listed the last time is still due to be locked
+    was = lambda k: ((kept.get('answers') or {}).get(k) or {}).get('places', {})
+    done = lock(final, asof, now, {k: dict(a, places={**was(k), **a['places']}) if '/governor/' in k else a for k, a in current.items()})
     if done: save(os.path.join(A, 'final.json'), final); print('Pencils down:', ', '.join(done))
     if current != kept.get('answers'): save(os.path.join(A, 'latest.json'), {'read': stamp, 'answers': current})
     if due_copy(A, today, (dt.date.fromisoformat(ELECTION) - today).days): save(os.path.join(A, f'{today}.json'), {k: small(a) for k, a in current.items()}, separators=(',', ':'))
@@ -253,9 +255,10 @@ def main(argv=None):
     # 3: the results
     get = (lambda ts, S=load(o.pages): {t: {'text': S[t]} for t in ts if t in S}) if o.pages else __import__('report.wiki_house', fromlist=['fetch']).fetch
     results, fixes = {}, load(os.path.join(out, 'data', 'corrections.json'), {})
-    for year in sorted({(a.get('election') or ELECTION)[:4] for a in final.values()}):
+    whole = {k: a for k, a in final.items() if 'places' not in a or '/governor/' not in k or 'seats' in a}       # the governors wait until all of a year's races are locked
+    for year in sorted({(a.get('election') or ELECTION)[:4] for a in whole.values()}):
         path = os.path.join(out, 'data', 'results', f'{year}.json'); have = load(path, {})
-        mine = {k: a for k, a in final.items() if (a.get('election') or ELECTION)[:4] == year}
+        mine = {k: a for k, a in whole.items() if (a.get('election') or ELECTION)[:4] == year}
         if have.get('status') != 'final':
             since = (today - max(dt.date.fromisoformat(a.get('election') or ELECTION) for a in mine.values())).days
             got = R.read(int(year), mine, get, say, {k: v for k, v in have.items() if k not in ('status', 'read')}, fixes.get(year), since > 10)
@@ -265,7 +268,7 @@ def main(argv=None):
                 if status == 'early' and settled: say(f'::warning::{year}: seven weeks have passed and the results are still not complete')
                 have = dict(got, status=status, read=stamp if {k: v for k, v in have.items() if k not in ('status', 'read')} != got or status == 'final' else have.get('read')); save(path, have)
         results[year] = have
-    real = real_tests(final, results, A)
+    real = real_tests(whole, results, A)
 
     # 4 and 5
     found = plane(read, out, today, say)

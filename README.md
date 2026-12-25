@@ -42,7 +42,7 @@ The scale is in `report/grade.py` and on the site under "How the grades work". I
 
 **Final grades are the ones that count**: what a forecast said before the vote, against what happened.
 
-**Practice grades are not a record.** They mark each site's own back-tests: today's methods on past elections, chosen by people who knew how those came out. The one exception is Tipping Point in 2020 and 2024, which averages forecasts its models' authors published before the vote.
+**Past grades are not a record.** They mark each site's own back-tests: today's methods on past elections, chosen by people who knew how those came out. The one exception is Tipping Point in 2020 and 2024, which averages forecasts its models' authors published before the vote.
 
 ## By hand
 
@@ -70,7 +70,7 @@ If something has been out of reach for three days, `data/trouble.json` says what
 - `docs/` is the site: plain HTML, CSS and JavaScript, no build step. `app.js` puts `data.json` on paper, `marks.js` draws the letters, `plane.js` grades MH370 in the browser.
 - `update.py` does everything on the timer. `report/feeds.py` reads the sites, `report/results.py` the results, `report/mark.py` marks one against the other.
 - `data/answers/` holds the forecasts: the latest, a dated copy each month (each week in the last hundred days), and the final ones. The dated copies are for "If the test had been earlier".
-- `data/practice/` holds The Margin's Senate and House back-tests race by race. If its own tests are remade and these no longer add up to the totals on its Back-tests tab, the grade goes by the totals and the list of races is left out.
+- `data/practice/` is behind the past grades: it holds The Margin's Senate and House back-tests race by race. If its own tests are remade and these no longer add up to the totals on its Back-tests tab, the grade goes by the totals and the list of races is left out.
 - `docs/mh370/` is a copy of the MH370 forecast's own data and model. A new copy goes up only if it still runs here (`report/plane_check.js`).
 
 ## Run it

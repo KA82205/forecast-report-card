@@ -92,16 +92,15 @@ const PLANE = (() => {
     was = real ? [real.lat, real.lon] : null;
     sheet.innerHTML = `<header class="top"><h2><img src="logos/mh370.svg" alt="">MH370 crowd forecast</h2><div class="overall" id="p-all"></div>
       <p>Pools the experts’ guesses of where the plane went down into one map of odds. <a class="site" href="https://ka82205.github.io/mh370-crowd-forecast/">See the site</a></p></header>
-      <p class="note" id="p-note"></p>
       <div class="search"><div><div class="sea" id="sea" ${real ? '' : 'tabindex="0" role="application" aria-label="Map of the ocean west of Australia. Tap a spot, or use the arrow keys, to see the grades if the plane turned up there."'}><canvas></canvas><svg aria-hidden="true"></svg></div>
-        <p class="small" style="margin-top:9px">Darker means likelier. The circles are the experts’ guesses.</p>${real ? '' : '<button type="button" class="act" id="p-clear" hidden>Clear the map</button>'}</div>
+        <p class="small" style="margin-top:9px">Darker means likelier. The circles are the experts’ guesses.${real ? '' : ' <span id="p-tip" role="status"></span>'}</p>${real ? '' : '<button type="button" class="act" id="p-clear" hidden>Clear the map</button>'}</div>
       <div><h3 id="p-head"></h3><div class="lines" id="p-lines" style="margin-top:8px" aria-live="polite"></div></div></div>
       <p class="small" style="margin-top:18px">${real ? `Graded on the forecast as it stood on ${new Date(real.forecast + 'T12:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}, before the plane was found.${real.source ? ` <a href="${CARD.esc(real.source)}">Where it was found</a>` : ''}` : 'When the plane is found, the grades go by the forecast from the day before. Nothing is changed after the fact.'} Scanned areas are from the <a href="https://github.com/lilani-dk/mh370-open-search-map">MH370 Open Search Map</a>, CC BY 4.0.</p>`;
     const $ = id => document.getElementById(id), box = $('sea');
     const fill = () => {
       const r = was && marks(was, real?.scanned);
       $('p-all').innerHTML = r ? mark(r.g, 'plane', { ring: true, write: true }) + (real ? 'Final grade' : 'If it were there') : '<span class="blank" style="display:block;width:92px;height:92px;margin:2px auto 8px"></span>Not found yet';
-      $('p-note').textContent = real ? { A: 'You found it!', B: 'So close.', C: 'Right ocean.', D: 'Keep looking next time.', F: 'Way off.' }[r.g[0]] : was ? 'Just a what-if.' : 'Tap the map. What if it were there?';
+      if (!real) $('p-tip').textContent = 'Tap a spot to see the grades if the plane turned up there.';
       $('p-head').textContent = was ? real ? `Found at ${spot(was)}` : `If it turned up at ${spot(was)}` : 'Its answers so far';
       $('p-lines').innerHTML = (r ? r.m.map(x => line([x.q, '', x.fix], x.g)) : answers().map(x => line(x))).join('');
       if ($('p-clear')) $('p-clear').hidden = !was;
@@ -110,7 +109,7 @@ const PLANE = (() => {
     fill();
     new ResizeObserver(() => box.isConnected && sea(box)).observe(box);
     if (real) return;
-    const put = (la, lo) => { la = Math.min(42.6, Math.max(7.6, la)); lo = Math.min(120, Math.max(80, lo)); if (onLand(la, lo)) { $('p-note').textContent = 'That’s dry land. Try the ocean.'; return; } was = [la, lo]; fill(); };
+    const put = (la, lo) => { la = Math.min(42.6, Math.max(7.6, la)); lo = Math.min(120, Math.max(80, lo)); if (onLand(la, lo)) { $('p-tip').textContent = 'That’s dry land. Try the ocean.'; return; } was = [la, lo]; fill(); };
     box.addEventListener('click', e => { const b = box.getBoundingClientRect(), V = view(box); put(V.la(e.clientY - b.top), V.lo(e.clientX - b.left)); });
     box.addEventListener('keydown', e => { const m = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key], [la, lo] = was || [32, 97]; if (m) { e.preventDefault(); put(la + m[0] * 0.5, lo + m[1] * 0.5); } });
     $('p-clear').addEventListener('click', () => { was = null; fill(); });

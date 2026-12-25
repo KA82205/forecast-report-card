@@ -70,9 +70,8 @@ h3 { font-size: 21px; line-height: 1.2 }
 .top p { margin-top: 11px; max-width: 46ch } .site { white-space: nowrap }
 .overall { grid-row: 1 / span 2; grid-column: 2; text-align: center; font-size: 14px; line-height: 1.25; width: 9.4rem }
 .overall .mark { height: 118px; margin: -8px auto 2px }
-.note { margin-top: 14px; font: 400 18px/1.35 var(--marker); font-kerning: none; color: var(--red); rotate: -1deg; transform-origin: left }
 
-.tests { margin-top: 4px; --finals: max(98px, calc(var(--reals, 1) * 70px + 9px)) }
+.tests { margin-top: 8px; --finals: max(98px, calc(var(--reals, 1) * 70px + 9px)) }
 .heads, .subject { display: grid; grid-template-columns: minmax(0, 8.2rem) minmax(0, 1fr) auto; column-gap: 12px; align-items: center }
 .heads { font-size: 14px; padding: 12px 0 6px }
 .heads span:last-child { width: var(--finals); text-align: center; padding-left: 10px; white-space: nowrap }

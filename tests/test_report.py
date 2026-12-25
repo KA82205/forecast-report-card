@@ -222,6 +222,24 @@ class Term(unittest.TestCase):
         self.assertEqual(f['the-margin/governor/2027']['places']['LA']['locked'], '2027-10-09T00:00:00-04:00')
         now = self.data(out, 'docs', 'data.json')['students']['the-margin']['subjects']['governor']['now']['2027']; self.assertEqual(({k: v[2] for k, v in now['places'].items()}, now['locked']), ({'KY': 0, 'LA': 1, 'MS': 0}, False))
 
+    def test_louisiana_decided_in_october_or_sent_to_a_runoff(self):
+        """The Margin takes a governor's race off its list once somebody has won, and moves Louisiana's to November 20 if nobody has."""
+        for how in ('won', 'runoff'):
+            out = tempfile.mkdtemp(dir=BOX); src = W.sites(os.path.join(out, 'sites')); p = os.path.join(src, 'the-margin/docs/api/governor.json'); pages = os.path.join(out, 'pages.json')
+            def louisiana(day):
+                G = self.data(p); G['races'] = [dict(r, election=day) if r['state'] == 'LA' and r['year'] == 2027 else r for r in G['races'] if day or r['state'] != 'LA']
+                with open(p, 'w') as f: json.dump(G, f)
+            def on(day):
+                with mock.patch('builtins.print', quiet): U.main(['--from', src, '--now', day, '--out', out, '--pages', pages])
+                return self.data(out, 'docs', 'data.json')['students']['the-margin']['subjects']['governor']
+            with open(pages, 'w') as f: json.dump(W.pages(W.truth(src)), f)
+            louisiana('2027-10-09'); g = on('2027-10-01T13:00Z'); self.assertEqual([v[2] for v in g['now']['2027']['places'].values()], [0, 0, 0])
+            louisiana('2027-11-20' if how == 'runoff' else None); g = on('2027-10-12T13:00Z')
+            self.assertEqual({k: v[2] for k, v in g['now']['2027']['places'].items()}, {'KY': 0, 'LA': 1, 'MS': 0}, how); self.assertEqual((g['now']['2027']['locked'], g['real']), (False, {}), how)
+            g = on('2027-11-03T13:00Z'); self.assertTrue(g['now']['2027']['locked']); self.assertEqual((g['real']['2027']['status'], g['real']['2027']['count'], len(g['real']['2027']['places'])), ('early', [3, 3], 3), how)
+            final = self.data(out, 'data', 'answers', 'final.json')['the-margin/governor/2027']; self.assertEqual({k: v['locked'][:10] for k, v in final['places'].items()}, {'LA': '2027-10-09', 'KY': '2027-11-02', 'MS': '2027-11-02'})
+            self.assertEqual(on('2027-12-22T13:00Z')['real']['2027']['status'], 'final', how)
+
     def test_from_pencil_to_red(self):
         out, T = self.run_to('2028-11-06'); self.assertEqual(list(self.data(out, 'data', 'answers', 'final.json')), ['the-margin/governor/2027'])
         D = self.data(out, 'docs', 'data.json'); self.assertEqual(D['students']['the-margin']['subjects']['governor']['real']['2027']['status'], 'final')
