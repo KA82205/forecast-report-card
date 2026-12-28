@@ -23,5 +23,5 @@ jobs:
         run: pip install -q playwright
 
       # A difference counts only if it is still there ten and twenty minutes later: a new version of a page takes some minutes to reach everybody.
-      - name: Open the report card and the five sites, and compare every number that they share
+      - name: Open the report card and the six sites, and compare every number that they share
         run: python tests/match.py --tries 3

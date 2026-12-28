@@ -3,7 +3,7 @@ pages in the layouts the readers meet (the 2024 presidential table, the 2025 gov
 
     python tests/world.py FOLDER 2028-11-20         a rehearsal in FOLDER: every day that matters up to that one is played through
 
-The sites' files as they stood on December 24, 2026 are in tests/feeds.json.gz.
+The sites' files as they stood on December 24, 2026 (December 28 for Second Chance, which is newer) are in tests/feeds.json.gz.
 """
 import gzip, json, os, random, sys
 
@@ -15,7 +15,7 @@ PARTY = {'D': 'Democratic', 'R': 'Republican'}
 
 
 def sites(folder):
-    """The five sites' files, unpacked."""
+    """The six sites' files, unpacked."""
     with gzip.open(os.path.join(HERE, 'feeds.json.gz'), 'rt', encoding='utf-8') as f: files = json.load(f)
     for p, text in files.items():
         p = os.path.join(folder, p); os.makedirs(os.path.dirname(p), exist_ok=True)
