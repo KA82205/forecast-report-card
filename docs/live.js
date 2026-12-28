@@ -39,8 +39,7 @@ const LIVE = (() => {
       const F = script(f, 'FORECAST'), today = said(script(n, 'NOWCAST'), false); return F ? { ...said(F, true), before: today } : today;          // which of the two its site shows goes by the clock: merge()
     }],
     'misery-and-momentum/president': [['misery-and-momentum/data/forecast_2028.json'], t => { const d = JSON.parse(t), made = d.official?.made, call = (made || d).call; need(call === 'D' || call === 'R', 'no call'); return { as_of: d.day, call, final: !!made, due: d.official.at }; }],
-    'two-pillars/president': [['two-pillars/data.json'], t => { const d = JSON.parse(t), c = d.chance; need(c.D + c.R === 100, 'the chances do not add up'); return { as_of: d.date, chance: { D: c.D, R: c.R }, vote: num(d.vote.D), ev: whole(d.votes.D) }; }],
-    'second-chance/president': [['second-chance/data.json'], t => { const d = JSON.parse(t), c = d.chance; need(c.D + c.R === 100, 'the chances do not add up'); return { as_of: d.date, chance: { D: c.D, R: c.R }, vote: num(d.vote.D) }; }]
+    'two-pillars/president': [['two-pillars/data.json'], t => { const d = JSON.parse(t), c = d.chance; need(c.D + c.R === 100, 'the chances do not add up'); return { as_of: d.date, chance: { D: c.D, R: c.R }, vote: num(d.vote.D), ev: whole(d.votes.D) }; }]
   };
 
   // {'the-margin/president': answer, ...} for every site that could be read. get(address) gives a file's text.

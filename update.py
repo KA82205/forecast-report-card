@@ -26,10 +26,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EASTERN = ZoneInfo('America/New_York')
 ELECTION = '2028-11-07'
 EARLIER = {('the-margin/governor/2027', 'LA'): '2027-10-09'}          # Louisiana votes in October, for when The Margin no longer says so: it moves on to a second round on November 20 if one is needed
-STUDENTS = ['the-margin', 'tipping-point', 'misery-and-momentum', 'two-pillars', 'second-chance']
+STUDENTS = ['the-margin', 'tipping-point', 'misery-and-momentum', 'two-pillars']
 # how many marks a full test has, so a half-counted election is not given a grade
 MARKS = {'the-margin/president': 5, 'the-margin/senate': 4, 'the-margin/house': 4, 'the-margin/governor': 3, 'tipping-point/president': 5,
-         'misery-and-momentum/president': 1, 'two-pillars/president': 3, 'second-chance/president': 2}
+         'misery-and-momentum/president': 1, 'two-pillars/president': 3}
 MOSTLY_IN = 0.9
 
 

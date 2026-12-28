@@ -83,13 +83,6 @@ def two_pillars(read):
     return out
 
 
-def second_chance(read):
-    """The chance and the vote it gives each past election right before the vote, going by only the elections before that one."""
-    out = {}; other = {'D': 'R', 'R': 'D'}
-    for x in json.loads(read('second-chance', 'docs/data.json'))['past']: out[x['year']] = ({'chance': {x['call']: x['chance'], other[x['call']]: 100 - x['chance']}, 'vote': x['vote']}, {'winner': x['won'], 'vote': x['was']})
-    return out
-
-
 def margin_senate(read):
     B = json.loads(read('the-margin', 'docs/api/senate.json'))['backtests']['by_year']; R = F.table(read('the-margin', 'data/senate/backtest_races.csv')); out = {}
     for b in (x for x in B if x['days'] == 1):
@@ -126,8 +119,7 @@ def margin_governor(read):
 
 
 TESTS = {'the-margin/president': margin_president, 'the-margin/senate': margin_senate, 'the-margin/house': margin_house, 'the-margin/governor': margin_governor,
-         'tipping-point/president': tipping_point, 'misery-and-momentum/president': misery, 'two-pillars/president': two_pillars,
-         'second-chance/president': second_chance}
+         'tipping-point/president': tipping_point, 'misery-and-momentum/president': misery, 'two-pillars/president': two_pillars}
 
 
 def tests(read, keep=5, last=None, say=print):

@@ -1,4 +1,4 @@
-"""Reads what the six sites publish and puts every forecast into one shape (mark.py describes it). The page reads the forecasts as they stand
+"""Reads what the five sites publish and puts every forecast into one shape (mark.py describes it). The page reads the forecasts as they stand
 in the same way by itself (docs/live.js); tests/live_check.js holds the two to the same answers.
 
 A number here is the number on the site's own page: the same field, worked out and rounded the same way. A site that shows the average of its
@@ -184,13 +184,8 @@ def two_pillars(read):
             'pillars': {k: {'chance': round(100 * p[k]['chance'], 1), 'known': p[k]['known']} for k in ('party', 'jobs')}}
 
 
-def second_chance(read):
-    d = json.loads(read('second-chance', 'docs/data.json')); c = d['chance']; need(c['D'] + c['R'] == 100, 'the chances do not add up')
-    return {'as_of': d['date'], 'chance': {'D': c['D'], 'R': c['R']}, 'vote': d['vote']['D']}
-
-
 PARTS = {'approval': 'enns', 'long': 'desart'}          # Tipping Point's two models, by the names its files give them
-LOGOS = {'the-margin': 'docs/logo.svg', 'tipping-point': 'docs/favicon.svg', 'misery-and-momentum': 'docs/favicon.svg', 'two-pillars': 'docs/favicon.svg', 'second-chance': 'docs/favicon.svg', 'mh370-crowd-forecast': 'docs/favicon.svg'}
+LOGOS = {'the-margin': 'docs/logo.svg', 'tipping-point': 'docs/favicon.svg', 'misery-and-momentum': 'docs/favicon.svg', 'two-pillars': 'docs/favicon.svg', 'mh370-crowd-forecast': 'docs/favicon.svg'}
 
 
 def looks(read, repo):
@@ -202,7 +197,7 @@ def looks(read, repo):
 
 
 CURRENT = {'the-margin/president': margin_president, 'the-margin/senate': margin_senate, 'the-margin/house': margin_house,
-           'tipping-point/president': tipping_point, 'misery-and-momentum/president': misery, 'two-pillars/president': two_pillars, 'second-chance/president': second_chance}
+           'tipping-point/president': tipping_point, 'misery-and-momentum/president': misery, 'two-pillars/president': two_pillars}
 
 
 def current(read, last=None, say=print, now=None):

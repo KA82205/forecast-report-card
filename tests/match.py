@@ -1,4 +1,4 @@
-"""Opens the report card and the six sites in a browser, as a visitor would, and compares every number that they share.
+"""Opens the report card and the five sites in a browser, as a visitor would, and compares every number that they share.
 
     pip install playwright
     python tests/match.py                                the published pages, in the Chrome this computer has
@@ -168,20 +168,6 @@ def two_pillars(b, card, same):
         if card.has('two-pillars', f'president-{y}'): vote, gap = card('two-pillars', f'president-{y}')[0]['National vote']; same(f'{y} vote, result and miss', (f'{a} {av}%', wv if a == w else f'{100 - float(wv):.1f}', off), (vote, *re.search(rf'got ({N})%\. Off by ({N})', gap).groups()))
 
 
-def second_chance(b, card, same):
-    """Second Chance: the chance, the vote, and in its methodology what it would have said right before each past election."""
-    p = b.open('second-chance/'); q, all_ = card('second-chance', 'president-2028'); home = text(p)
-    if 'can still change' in all_:
-        x = re.search(r'(\d) ?(\d) ?% chance (Democrats|Republicans) win the White House (?:Democrats|Republicans) (\d+)%', home); top = x[1] + x[2]; same('White House', chance(*((top, x[4]) if x[3] == 'Democrats' else (x[4], top))), q['Who wins the White House?'][0])
-        x = re.search(rf'Popular vote (Democrats|Republicans) ?({N}%)', home); same('national vote', f'{x[1]} {x[2]}', q['National vote'][0])
-    p = b.open('second-chance/methodology.html')
-    for y, call, won, vote, was, off in cells(p, '.asif tbody tr'):
-        if not card.has('second-chance', f'president-{y}'): continue
-        mine = card('second-chance', f'president-{y}')[0]; who, gap = mine['Who wins the White House?'], mine['National vote'][1]; w, v = re.match(rf'(\w+) ({N})%', was).groups(); x = re.search(rf'got ({N})%\. Off by ({N})', gap); exact = 'Exactly right' in gap
-        same(f'{y}', (f'{call} chance', won.split()[-1]), (who[0], re.search(r'(Democrats|Republicans) won', who[1])[1]))
-        same(f'{y} vote, result and miss', (vote, v if vote.startswith(w) else f'{100 - float(v):.1f}', off), (mine['National vote'][0], *(x.groups() if x else (num(mine['National vote'][0]), '0.0' if exact else 'not found'))))
-
-
 def plane(b, card, same):
     """MH370: the pin, the odds that its spot has never been scanned, and how many guesses there are."""
     turn(card.p, 'mh370', 7000); mine = text(card.p, '#sheet'); p = b.open('mh370-crowd-forecast/', 5000); guesses = re.search(r'combined (\d+) expert guesses', text(p))
@@ -192,11 +178,11 @@ def plane(b, card, same):
 def called(b, card, same):
     """What each site calls itself."""
     turn(card.p, 'the-margin', 300)
-    for repo in ('the-margin', 'tipping-point', 'misery-and-momentum', 'two-pillars', 'second-chance', 'mh370-crowd-forecast'):
+    for repo in ('the-margin', 'tipping-point', 'misery-and-momentum', 'two-pillars', 'mh370-crowd-forecast'):
         p = b.open(repo + '/', 500); same(repo, re.split(r'\s*[:|]\s', p.title())[0], text(card.p, f'#roll a[href="#{repo.replace("-crowd-forecast", "")}"] span')); p.close()
 
 
-PARTS = {'The Margin': margin, 'The Margin, back-tests': margin_tests, 'Tipping Point': tipping_point, 'Tipping Point, archive': tipping_point_tests, 'Misery and Momentum': misery, 'Two Pillars': two_pillars, 'Second Chance': second_chance, 'MH370': plane, 'Names': called}
+PARTS = {'The Margin': margin, 'The Margin, back-tests': margin_tests, 'Tipping Point': tipping_point, 'Tipping Point, archive': tipping_point_tests, 'Misery and Momentum': misery, 'Two Pillars': two_pillars, 'MH370': plane, 'Names': called}
 
 
 def look(pw, o):

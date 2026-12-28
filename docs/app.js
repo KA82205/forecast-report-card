@@ -8,8 +8,7 @@ const CARD = (() => {
     'the-margin': { name: 'The Margin', takes: 'Forecasts the White House, the Senate, the House and governors from polls, past elections and state models.' },
     'tipping-point': { name: 'Tipping Point', takes: 'Averages two published models of the White House race, state by state.', later: d => `Its final forecast comes out on ${d}.`, made: 'This is its final forecast.' },
     'misery-and-momentum': { name: 'Misery and Momentum', takes: 'Names the next president from the primaries and the economy. It gives no odds, so it earns an A+ or an F.', later: d => `It makes its official call on ${d}.`, made: 'This is its official call.' },
-    'two-pillars': { name: 'Two Pillars', takes: 'Forecasts the White House from two questions: is the party in power united, and is unemployment steady?' },
-    'second-chance': { name: 'Second Chance', takes: 'Asks whether the president’s party tried to replace him, then looks at the economy if he’s running or the midterm if he isn’t. How big those numbers are gives the vote and the chance.' }
+    'two-pillars': { name: 'Two Pillars', takes: 'Forecasts the White House from two questions: is the party in power united, and is unemployment steady?' }
   };
   const STATE = Object.fromEntries('AL Alabama,AK Alaska,AZ Arizona,AR Arkansas,CA California,CO Colorado,CT Connecticut,DE Delaware,DC Washington DC,FL Florida,GA Georgia,HI Hawaii,ID Idaho,IL Illinois,IN Indiana,IA Iowa,KS Kansas,KY Kentucky,LA Louisiana,ME Maine,MD Maryland,MA Massachusetts,MI Michigan,MN Minnesota,MS Mississippi,MO Missouri,MT Montana,NE Nebraska,NV Nevada,NH New Hampshire,NJ New Jersey,NM New Mexico,NY New York,NC North Carolina,ND North Dakota,OH Ohio,OK Oklahoma,OR Oregon,PA Pennsylvania,RI Rhode Island,SC South Carolina,SD South Dakota,TN Tennessee,TX Texas,UT Utah,VT Vermont,VA Virginia,WA Washington,WV West Virginia,WI Wisconsin,WY Wyoming'.split(',').map(s => [s.slice(0, 2), s.slice(3)]));
   const TILES = ['AK||||||||||ME', '|||||||||VT|NH', 'WA|ID|MT|ND|MN|IL|WI|MI|NY|RI|MA', 'OR|NV|WY|SD|IA|IN|OH|PA|NJ|CT|', 'CA|UT|CO|NE|MO|KY|WV|VA|MD|DE|', '|AZ|NM|KS|AR|TN|NC|SC|DC||', '|||OK|LA|MS|AL|GA|||', 'HI|||TX|||||FL||'].map(r => r.split('|'));
@@ -109,21 +108,20 @@ const CARD = (() => {
   // ---------- one test ----------
   const LONG = { president: 'presidential election', senate: 'Senate races', house: 'House races', governor: 'governor races' };
   const looked = (who, office, y) => 'A past grade: ' + (who === 'tipping-point' ? (y >= 2020 ? 'the average of the two forecasts its models’ authors published before that election.' : 'both models, run with only the elections before this one.')
-    : who === 'misery-and-momentum' ? 'its call on the figures that were out by Election Day.' : who === 'two-pillars' ? 'its estimate right before the vote.' : who === 'second-chance' ? 'its forecast right before the vote, made from only the elections before this one.'
+    : who === 'misery-and-momentum' ? 'its call on the figures that were out by Election Day.' : who === 'two-pillars' ? 'its estimate right before the vote.'
     : office === 'president' ? 'today’s method, run as of the day before the election.' : 'today’s method on the last day, after learning only from other elections.');
   function paper(who, office, year) {
     const S = D.students[who].subjects[office], t = S.practice[year], r = S.real[year], n = office === 'governor' ? S.now[year] : S.now, head = `<h3>The ${year} ${LONG[office]}</h3>`;
     const unit = `<p class="small">Misses are in points of ${office === 'president' ? 'the two-party vote' : 'margin, the gap between the two sides'}. They’re worked out before rounding, so one can look a tenth off.</p>`, others_ = office === 'president' ? others(who, year) : '';
-    const missed = m => m.lines.some(l => l.m !== 'call' && l.m !== 'chance') ? unit : '';          // a site that is marked on the winner alone has no misses to explain
     const range = m => m ? `<p class="small">The result fell inside its range in ${m[0]} of ${m[1]} ${{ president: 'states', house: 'districts' }[office] || 'races'}. About ${Math.round(m[1] * (who === 'tipping-point' ? 0.9 : 0.8))} would be right.</p>` : '';
     if (t) {
-      return `${head}<p>${looked(who, office, year)}</p><div class="lines">${t.lines.map(l => rowOf(line(l, t, office), l.g)).join('')}</div>${missed(t)}${range(t.inside)}${halves(t)}${office !== 'president' && !Object.keys(t.places).length ? `<p class="small">The Margin gives this test as totals, so there is no list of ${office === 'house' ? 'districts' : 'races'}.</p>` : states(t, office, year)}${others_}`;
+      return `${head}<p>${looked(who, office, year)}</p><div class="lines">${t.lines.map(l => rowOf(line(l, t, office), l.g)).join('')}</div>${who === 'misery-and-momentum' ? '' : unit}${range(t.inside)}${halves(t)}${office !== 'president' && !Object.keys(t.places).length ? `<p class="small">The Margin gives this test as totals, so there is no list of ${office === 'house' ? 'districts' : 'races'}.</p>` : states(t, office, year)}${others_}`;
     }
     const date = office === 'governor' ? raceDay(n) : D.election, left = until(date);
     if (r && r.status !== 'counting') {
       const o = { pencil: r.status !== 'final' }, word = r.status === 'final' ? 'The final grade. Every result is official, so it can’t change.' : 'The final grade, still in pencil. Every race is decided, but the last votes are being counted. It can change until every result is official.';
       const before = r.before?.length ? `<div class="states"><h3>If the test had been earlier</h3><p class="small">The same results against what it said back then.</p><div class="lines">${r.before.map(b => `<div class="line"><b>${b.when}<small>${day(b.day)}</small></b><div><span class="hand">${headline(office, b.said, r.count[1])}</span></div>${mark(b.grade, b.day, o)}</div>`).join('')}</div></div>` : '';
-      return `${head}<p>${word}</p><div class="lines">${r.lines.map(l => rowOf(line(l, r, office), l.g, o)).join('')}</div>${missed(r)}${range(r.inside)}${halves(r, null, o)}${states(r, office, year, o)}${before}${others_}`;
+      return `${head}<p>${word}</p><div class="lines">${r.lines.map(l => rowOf(line(l, r, office), l.g, o)).join('')}</div>${who === 'misery-and-momentum' ? '' : unit}${range(r.inside)}${halves(r, null, o)}${states(r, office, year, o)}${before}${others_}`;
     }
     const a = r?.said || n, locked = r || n.locked, { later, made } = STUDENTS[who];
     const say = r ? `This one is for the final grade. ${r.count[0]} of ${r.count[1]} ${office === 'president' ? 'states and districts' : 'races'} are decided so far. The grade goes up when the rest are in.`
@@ -210,7 +208,7 @@ const CARD = (() => {
     if (fresh) {
       now.who = who;
       document.querySelectorAll('#roll a, .key a').forEach(a => a.hash === '#' + who ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
-      const s = $('sheet'); s.dataset.paper = { 'the-margin': 2, 'tipping-point': 3, 'misery-and-momentum': 4, 'two-pillars': '1b', 'second-chance': '2b', mh370: '3b', grading: '4b' }[who]; fold(s);
+      const s = $('sheet'); s.dataset.paper = { 'the-margin': 2, 'tipping-point': 3, 'misery-and-momentum': 4, 'two-pillars': '1b', mh370: '3b', grading: '4b' }[who]; fold(s);
       if (who === 'grading') grading();
       else if (who === 'mh370') { s.innerHTML = '<p>Unfolding the map…</p>'; await map(s); }
       else show(who);

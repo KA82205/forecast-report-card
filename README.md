@@ -1,6 +1,6 @@
 # Forecast Report Card
 
-Five election forecasts and one search for a missing plane, graded from A+ to F on what really happened.
+Four election forecasts and one search for a missing plane, graded from A+ to F on what really happened.
 
 **Site:** https://ka82205.github.io/forecast-report-card/
 
@@ -10,7 +10,6 @@ Five election forecasts and one search for a missing plane, graded from A+ to F 
 | [Tipping Point](https://ka82205.github.io/tipping-point/) | The same five marks for president, and each of its two models by itself |
 | [Misery and Momentum](https://ka82205.github.io/misery-and-momentum/) | The winner it names. It gives no odds, so it is an A+ or an F |
 | [Two Pillars](https://ka82205.github.io/two-pillars/) | The winner, the national vote, electoral votes |
-| [Second Chance](https://ka82205.github.io/second-chance/) | The winner, on the odds it gives, and the national vote |
 | [MH370 crowd forecast](https://ka82205.github.io/mh370-crowd-forecast/) | How far the best pin was, the odds it gave the spot, whether it was right that a search had or had not missed it, and how many experts it beat |
 
 Every state, race and district gets a letter of its own too.

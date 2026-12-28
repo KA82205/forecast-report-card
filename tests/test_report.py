@@ -1,6 +1,6 @@
 """python -m unittest discover tests
 
-Everything runs on the sites' files as they stood on December 24, 2026 (December 28 for Second Chance; feeds.json.gz) and on made-up results (world.py). Nothing is read from
+Everything runs on the sites' files as they stood on December 24, 2026 (feeds.json.gz) and on made-up results (world.py). Nothing is read from
 the network.
 """
 import datetime as dt, glob, json, os, re, shutil, subprocess, sys, tempfile, unittest
@@ -88,7 +88,7 @@ class Practice(unittest.TestCase):
         """The letters on the page on December 24, 2026. A change here means the scale, the marking or a site's own test changed."""
         T = P.tests(READ, say=self.fail); got = {k: ' '.join(m['grade'] for m in t.values()) for k, t in T.items()}
         self.assertEqual(got, {'the-margin/president': 'A- A- C+ B+ B', 'the-margin/senate': 'A- B- B- A- B-', 'the-margin/house': 'B B B A- C+', 'the-margin/governor': 'B+ B- B+ B B+',
-                               'tipping-point/president': 'B+ A- C+ B A', 'misery-and-momentum/president': 'A+ A+ A+ A+ F', 'two-pillars/president': 'A A B+ A A+', 'second-chance/president': 'A- B- C+ A- B-'})
+                               'tipping-point/president': 'B+ A- C+ B A', 'misery-and-momentum/president': 'A+ A+ A+ A+ F', 'two-pillars/president': 'A A B+ A A+'})
         self.assertEqual({y: [q['grade'] for q in m['parts'].values()] for y, m in T['tipping-point/president'].items()}, {'2008': ['C', 'B-'], '2012': ['C+', 'B-'], '2016': ['B-', 'B-'], '2020': ['C', 'C+'], '2024': ['A+', 'A']})
 
     def test_the_numbers_are_the_ones_on_the_sites_own_pages(self):
@@ -104,8 +104,6 @@ class Practice(unittest.TestCase):
         tp = 'tipping-point/president'; self.assertEqual(line(tp, 'chance', 'got'), [91, 72, 39, 78, 69]); self.assertEqual([M.r1(v) for v in line(tp, 'vote', 'said')], [54.1, 51.9, 50.8, 54.7, 50.0]); self.assertEqual([M.r1(v) for v in line(tp, 'vote', 'was')], [53.7, 52.0, 51.1, 52.3, 49.3])
         self.assertEqual([line(tp, 'vote', 'off', q) for q in (None, 'approval', 'long')], [[0.5, 0.1, 0.3, 2.4, 0.7], [1.9, 1.9, 0.2, 2.2, 0.4], [1.0, 1.8, 0.9, 2.6, 1.4]]); self.assertEqual([line(tp, 'state_miss', 'off', q) for q in (None, 'approval', 'long')], [[2.6, 1.7, 2.7, 2.3, 1.0], [3.0, 2.4, 3.0, 3.4, 1.4], [2.7, 2.5, 2.6, 2.0, 1.1]])
         self.assertEqual({len(t['places']) for t in T[tp].values()}, {51}); self.assertEqual(line('two-pillars/president', 'vote', 'off'), [0.5, 0.2, 1.6, 0.6, 0.3])
-        self.assertEqual((C['second-chance/president']['chance'], C['second-chance/president']['vote']), ({'D': 60, 'R': 40}, 50.8)); self.assertEqual(line('second-chance/president', 'chance', 'p'), [70, 59, 58, 86, 79]);
-        self.assertEqual([[M.r1(v) for v in line('second-chance/president', 'vote', f)] for f in ('said', 'was', 'off')], [[53.7, 50.7, 49.3, 53.4, 47.5], [53.7, 52.0, 51.1, 52.3, 49.2], [0.0, 1.2, 1.8, 1.1, 1.8]]); self.assertEqual(line('second-chance/president', 'chance', 'side'), ['D', 'D', 'R', 'D', 'R']); self.assertTrue(all(line('second-chance/president', 'chance', 'right')))
 
     def test_a_list_of_races_that_does_not_add_up_gives_way_to_the_totals(self):
         full = P.tests(READ, say=self.fail); said = []
@@ -280,7 +278,7 @@ class Term(unittest.TestCase):
         # Election Day: a forecast that changed after midnight, before the first run got to it, is not the one that counts
         p = os.path.join(src, 'the-margin/docs/api/forecast.json'); q = self.data(p); q['p_dem'], q['p_rep'] = 0.01, 0.98
         with open(p, 'w') as f: json.dump(q, f)
-        S = on('2028-11-07T06:00Z', 0); final = self.data(out, 'data', 'answers', 'final.json'); self.assertEqual(len(final), 9); self.assertTrue(all(not a.get('late') for a in final.values()))
+        S = on('2028-11-07T06:00Z', 0); final = self.data(out, 'data', 'answers', 'final.json'); self.assertEqual(len(final), 8); self.assertTrue(all(not a.get('late') for a in final.values()))
         self.assertGreater(final['the-margin/president']['chance']['D'], 60); self.assertTrue(S['the-margin']['subjects']['president']['now']['locked']); self.assertGreater(S['the-margin']['subjects']['president']['now']['chance']['D'], 60)
         self.assertAlmostEqual(final['tipping-point/president']['vote'], 51.164, 3); self.assertTrue(final['tipping-point/president']['final'])
         # the morning after: some races are in, so nothing is graded yet, and nothing locked has moved
@@ -326,7 +324,7 @@ class Term(unittest.TestCase):
 
     def test_names_and_logos_are_the_sites_own(self):
         out = tempfile.mkdtemp(dir=BOX); src = W.sites(os.path.join(out, 'sites')); logo = lambda who: text_of(out, 'docs', 'logos', who + '.svg'); said = []
-        names = U.looks(F.folder(src), out, None, self.fail); self.assertEqual(names, {'the-margin': 'The Margin', 'tipping-point': 'Tipping Point', 'misery-and-momentum': 'Misery and Momentum', 'two-pillars': 'Two Pillars', 'second-chance': 'Second Chance', 'mh370': 'MH370 crowd forecast'})
+        names = U.looks(F.folder(src), out, None, self.fail); self.assertEqual(names, {'the-margin': 'The Margin', 'tipping-point': 'Tipping Point', 'misery-and-momentum': 'Misery and Momentum', 'two-pillars': 'Two Pillars', 'mh370': 'MH370 crowd forecast'})
         for who in U.STUDENTS + ['mh370']: self.assertIn('<svg', logo(who)); self.assertIn('<svg', text_of(ROOT, 'docs', 'logos', who + '.svg'))
         with open(os.path.join(src, 'two-pillars/docs/index.html'), 'w') as f: f.write('<title>Two Columns: who keeps the White House</title>')
         with open(os.path.join(src, 'two-pillars/docs/favicon.svg'), 'w') as f: f.write('<svg viewBox="0 0 1 1"><path d="M0 0"/></svg>')
@@ -414,7 +412,7 @@ class Live(unittest.TestCase):
             for o, q in x['subjects'].items():
                 for n in (q['now'].values() if o == 'governor' else [q['now']]):
                     n.update({k: 1 for k in ('vote', 'ev', 'seats') if k in n}); n['as_of'] = '2026-01-01'; n.update({'places': {k: [0, 50, 0, v[3]] for k, v in n['places'].items()}} if 'places' in n else {'chance': {'D': 50, 'R': 50}} if 'chance' in n else {'call': 'R'})
-        got = self.page(old); self.assertEqual(got['read'], ['the-margin/president', 'the-margin/senate', 'the-margin/house', 'the-margin/governor', 'tipping-point/president', 'misery-and-momentum/president', 'two-pillars/president', 'second-chance/president']); self.assertEqual(got['now'], true)
+        got = self.page(old); self.assertEqual(got['read'], ['the-margin/president', 'the-margin/senate', 'the-margin/house', 'the-margin/governor', 'tipping-point/president', 'misery-and-momentum/president', 'two-pillars/president']); self.assertEqual(got['now'], true)
         # Louisiana's day has begun: its answer is no longer the site's to change, the other two still are
         g = self.page(old, '2027-10-09T04:00Z')['now']['the-margin']['governor']['2027']['places']; T = true['the-margin']['governor']['2027']['places']; self.assertEqual(g['LA'][:2], [0, 50]); self.assertEqual(g['KY'], T['KY']); self.assertEqual(self.page(old, '2027-10-09T03:59Z')['now']['the-margin']['governor']['2027']['places']['LA'][1], T['LA'][1])
         # midnight as Election Day begins, and anything locked before
