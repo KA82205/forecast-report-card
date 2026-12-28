@@ -1,5 +1,5 @@
 {
- "read": "2026-12-28T18:43+00:00",
+ "read": "2026-12-28T21:12+00:00",
  "answers": {
   "the-margin/president": {
    "as_of": "2026-12-28",
@@ -3809,7 +3809,7 @@
    "ev": 287,
    "pillars": {
     "party": {
-     "chance": 70.4,
+     "chance": 70.3,
      "known": null
     },
     "jobs": {
