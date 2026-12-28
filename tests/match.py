@@ -169,15 +169,17 @@ def two_pillars(b, card, same):
 
 
 def second_chance(b, card, same):
-    """Second Chance: the call, and in the big table of its methodology the chance it gives its own call of each past election."""
-    p = b.open('second-chance/'); q, all_ = card('second-chance', 'president-2028'); other = {'D': 'R', 'R': 'D'}
+    """Second Chance: the chance, the vote, and in its methodology what it would have said right before each past election."""
+    p = b.open('second-chance/'); q, all_ = card('second-chance', 'president-2028'); home = text(p)
     if 'can still change' in all_:
-        x = re.search(r'(\d) ?(\d) ?% chance (Democrats|Republicans) win the White House (?:Democrats|Republicans) (\d+)%', text(p)); top = x[1] + x[2]; same('White House', chance(*((top, x[4]) if x[3] == 'Democrats' else (x[4], top))), q['Who wins the White House?'][0])
+        x = re.search(r'(\d) ?(\d) ?% chance (Democrats|Republicans) win the White House (?:Democrats|Republicans) (\d+)%', home); top = x[1] + x[2]; same('White House', chance(*((top, x[4]) if x[3] == 'Democrats' else (x[4], top))), q['Who wins the White House?'][0])
+        x = re.search(rf'Popular vote (Democrats|Republicans) ?({N}%)', home); same('national vote', f'{x[1]} {x[2]}', q['National vote'][0])
     p = b.open('second-chance/methodology.html')
-    for r in cells(p, '.all tbody tr'):
-        if not card.has('second-chance', f'president-{r[0]}'): continue
-        us = r[1][-1]; says, pct = re.match(r'(Stays|Loses), (\d+)%', r[6]).groups(); won = us if r[7].endswith('Stayed') else other[us]; mine = card('second-chance', f'president-{r[0]}')[0]['Who wins the White House?']
-        same(f'{r[0]}', (f'{PARTY[us if says == "Stays" else other[us]]}, {pct}% chance', PARTY[won]), (mine[0], re.search(r'(Democrats|Republicans) won', mine[1])[1]))
+    for y, call, won, vote, was, off in cells(p, '.asif tbody tr'):
+        if not card.has('second-chance', f'president-{y}'): continue
+        mine = card('second-chance', f'president-{y}')[0]; who, gap = mine['Who wins the White House?'], mine['National vote'][1]; w, v = re.match(rf'(\w+) ({N})%', was).groups(); x = re.search(rf'got ({N})%\. Off by ({N})', gap); exact = 'Exactly right' in gap
+        same(f'{y}', (f'{call} chance', won.split()[-1]), (who[0], re.search(r'(Democrats|Republicans) won', who[1])[1]))
+        same(f'{y} vote, result and miss', (vote, v if vote.startswith(w) else f'{100 - float(v):.1f}', off), (mine['National vote'][0], *(x.groups() if x else (num(mine['National vote'][0]), '0.0' if exact else 'not found'))))
 
 
 def plane(b, card, same):

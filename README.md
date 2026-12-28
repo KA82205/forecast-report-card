@@ -10,7 +10,7 @@ Five election forecasts and one search for a missing plane, graded from A+ to F 
 | [Tipping Point](https://ka82205.github.io/tipping-point/) | The same five marks for president, and each of its two models by itself |
 | [Misery and Momentum](https://ka82205.github.io/misery-and-momentum/) | The winner it names. It gives no odds, so it is an A+ or an F |
 | [Two Pillars](https://ka82205.github.io/two-pillars/) | The winner, the national vote, electoral votes |
-| [Second Chance](https://ka82205.github.io/second-chance/) | The winner, on the odds it gives |
+| [Second Chance](https://ka82205.github.io/second-chance/) | The winner, on the odds it gives, and the national vote |
 | [MH370 crowd forecast](https://ka82205.github.io/mh370-crowd-forecast/) | How far the best pin was, the odds it gave the spot, whether it was right that a search had or had not missed it, and how many experts it beat |
 
 Every state, race and district gets a letter of its own too.
@@ -38,7 +38,7 @@ The scale is in `report/grade.py` and on the site under "How the grades work". I
 
 - A forecast that gives odds is marked on the odds it gave to what happened. 50% is a C.
 - One state or race cannot do better than a D+ if the wrong winner was picked.
-- The report cards are not a ranking: The Margin is marked on every state, seat and race, Misery and Momentum and Second Chance on the winner alone.
+- The report cards are not a ranking: The Margin is marked on every state, seat and race, Misery and Momentum on the winner alone.
 - Every average is a plain one. The 2027 governors get a grade of their own that stays out of the 2028 card.
 - Every number is the one on the forecast's own site, worked out and rounded the way its page does it.
 - Numbers are marked as the page shows them, so a miss of 1.04, shown as 1.0, counts as 1.0. A miss is worked out before rounding, as on the sites, so it can look a tenth away from the gap between the two numbers beside it.

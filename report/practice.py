@@ -84,9 +84,9 @@ def two_pillars(read):
 
 
 def second_chance(read):
-    """The chance it gives its own call of each past election, going by only the elections before that one."""
+    """The chance and the vote it gives each past election right before the vote, going by only the elections before that one."""
     out = {}; other = {'D': 'R', 'R': 'D'}
-    for x in json.loads(read('second-chance', 'docs/data.json'))['past']: out[x['year']] = ({'chance': {x['call']: x['chance'], other[x['call']]: 100 - x['chance']}}, {'winner': x['won']})
+    for x in json.loads(read('second-chance', 'docs/data.json'))['past']: out[x['year']] = ({'chance': {x['call']: x['chance'], other[x['call']]: 100 - x['chance']}, 'vote': x['vote']}, {'winner': x['won'], 'vote': x['was']})
     return out
 
 

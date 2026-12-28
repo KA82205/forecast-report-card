@@ -88,7 +88,7 @@ class Practice(unittest.TestCase):
         """The letters on the page on December 24, 2026. A change here means the scale, the marking or a site's own test changed."""
         T = P.tests(READ, say=self.fail); got = {k: ' '.join(m['grade'] for m in t.values()) for k, t in T.items()}
         self.assertEqual(got, {'the-margin/president': 'A- A- C+ B+ B', 'the-margin/senate': 'A- B- B- A- B-', 'the-margin/house': 'B B B A- C+', 'the-margin/governor': 'B+ B- B+ B B+',
-                               'tipping-point/president': 'B+ A- C+ B A', 'misery-and-momentum/president': 'A+ A+ A+ A+ F', 'two-pillars/president': 'A A B+ A A+', 'second-chance/president': 'B- A B+ B- A-'})
+                               'tipping-point/president': 'B+ A- C+ B A', 'misery-and-momentum/president': 'A+ A+ A+ A+ F', 'two-pillars/president': 'A A B+ A A+', 'second-chance/president': 'A- B- C+ A- B-'})
         self.assertEqual({y: [q['grade'] for q in m['parts'].values()] for y, m in T['tipping-point/president'].items()}, {'2008': ['C', 'B-'], '2012': ['C+', 'B-'], '2016': ['B-', 'B-'], '2020': ['C', 'C+'], '2024': ['A+', 'A']})
 
     def test_the_numbers_are_the_ones_on_the_sites_own_pages(self):
@@ -104,7 +104,8 @@ class Practice(unittest.TestCase):
         tp = 'tipping-point/president'; self.assertEqual(line(tp, 'chance', 'got'), [91, 72, 39, 78, 69]); self.assertEqual([M.r1(v) for v in line(tp, 'vote', 'said')], [54.1, 51.9, 50.8, 54.7, 50.0]); self.assertEqual([M.r1(v) for v in line(tp, 'vote', 'was')], [53.7, 52.0, 51.1, 52.3, 49.3])
         self.assertEqual([line(tp, 'vote', 'off', q) for q in (None, 'approval', 'long')], [[0.5, 0.1, 0.3, 2.4, 0.7], [1.9, 1.9, 0.2, 2.2, 0.4], [1.0, 1.8, 0.9, 2.6, 1.4]]); self.assertEqual([line(tp, 'state_miss', 'off', q) for q in (None, 'approval', 'long')], [[2.6, 1.7, 2.7, 2.3, 1.0], [3.0, 2.4, 3.0, 3.4, 1.4], [2.7, 2.5, 2.6, 2.0, 1.1]])
         self.assertEqual({len(t['places']) for t in T[tp].values()}, {51}); self.assertEqual(line('two-pillars/president', 'vote', 'off'), [0.5, 0.2, 1.6, 0.6, 0.3])
-        self.assertEqual(C['second-chance/president']['chance'], {'D': 80, 'R': 20}); self.assertEqual(line('second-chance/president', 'chance', 'p'), [67, 88, 75, 67, 83]); self.assertEqual(line('second-chance/president', 'chance', 'side'), ['D', 'D', 'R', 'D', 'R']); self.assertTrue(all(line('second-chance/president', 'chance', 'right')))
+        self.assertEqual((C['second-chance/president']['chance'], C['second-chance/president']['vote']), ({'D': 60, 'R': 40}, 50.8)); self.assertEqual(line('second-chance/president', 'chance', 'p'), [70, 59, 58, 86, 79]);
+        self.assertEqual([[M.r1(v) for v in line('second-chance/president', 'vote', f)] for f in ('said', 'was', 'off')], [[53.7, 50.7, 49.3, 53.4, 47.5], [53.7, 52.0, 51.1, 52.3, 49.2], [0.0, 1.2, 1.8, 1.1, 1.8]]); self.assertEqual(line('second-chance/president', 'chance', 'side'), ['D', 'D', 'R', 'D', 'R']); self.assertTrue(all(line('second-chance/president', 'chance', 'right')))
 
     def test_a_list_of_races_that_does_not_add_up_gives_way_to_the_totals(self):
         full = P.tests(READ, say=self.fail); said = []

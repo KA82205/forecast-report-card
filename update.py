@@ -29,7 +29,7 @@ EARLIER = {('the-margin/governor/2027', 'LA'): '2027-10-09'}          # Louisian
 STUDENTS = ['the-margin', 'tipping-point', 'misery-and-momentum', 'two-pillars', 'second-chance']
 # how many marks a full test has, so a half-counted election is not given a grade
 MARKS = {'the-margin/president': 5, 'the-margin/senate': 4, 'the-margin/house': 4, 'the-margin/governor': 3, 'tipping-point/president': 5,
-         'misery-and-momentum/president': 1, 'two-pillars/president': 3, 'second-chance/president': 1}
+         'misery-and-momentum/president': 1, 'two-pillars/president': 3, 'second-chance/president': 2}
 MOSTLY_IN = 0.9
 
 

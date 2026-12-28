@@ -9,7 +9,7 @@ const CARD = (() => {
     'tipping-point': { name: 'Tipping Point', takes: 'Averages two published models of the White House race, state by state.', later: d => `Its final forecast comes out on ${d}.`, made: 'This is its final forecast.' },
     'misery-and-momentum': { name: 'Misery and Momentum', takes: 'Names the next president from the primaries and the economy. It gives no odds, so it earns an A+ or an F.', later: d => `It makes its official call on ${d}.`, made: 'This is its official call.' },
     'two-pillars': { name: 'Two Pillars', takes: 'Forecasts the White House from two questions: is the party in power united, and is unemployment steady?' },
-    'second-chance': { name: 'Second Chance', takes: 'Forecasts the White House by whether the president’s party tried to replace him, then by the economy if he’s running or the midterm if he isn’t.' }
+    'second-chance': { name: 'Second Chance', takes: 'Asks whether the president’s party tried to replace him, then looks at the economy if he’s running or the midterm if he isn’t. How big those numbers are gives the vote and the chance.' }
   };
   const STATE = Object.fromEntries('AL Alabama,AK Alaska,AZ Arizona,AR Arkansas,CA California,CO Colorado,CT Connecticut,DE Delaware,DC Washington DC,FL Florida,GA Georgia,HI Hawaii,ID Idaho,IL Illinois,IN Indiana,IA Iowa,KS Kansas,KY Kentucky,LA Louisiana,ME Maine,MD Maryland,MA Massachusetts,MI Michigan,MN Minnesota,MS Mississippi,MO Missouri,MT Montana,NE Nebraska,NV Nevada,NH New Hampshire,NJ New Jersey,NM New Mexico,NY New York,NC North Carolina,ND North Dakota,OH Ohio,OK Oklahoma,OR Oregon,PA Pennsylvania,RI Rhode Island,SC South Carolina,SD South Dakota,TN Tennessee,TX Texas,UT Utah,VT Vermont,VA Virginia,WA Washington,WV West Virginia,WI Wisconsin,WY Wyoming'.split(',').map(s => [s.slice(0, 2), s.slice(3)]));
   const TILES = ['AK||||||||||ME', '|||||||||VT|NH', 'WA|ID|MT|ND|MN|IL|WI|MI|NY|RI|MA', 'OR|NV|WY|SD|IA|IN|OH|PA|NJ|CT|', 'CA|UT|CO|NE|MO|KY|WV|VA|MD|DE|', '|AZ|NM|KS|AR|TN|NC|SC|DC||', '|||OK|LA|MS|AL|GA|||', 'HI|||TX|||||FL||'].map(r => r.split('|'));
@@ -109,7 +109,7 @@ const CARD = (() => {
   // ---------- one test ----------
   const LONG = { president: 'presidential election', senate: 'Senate races', house: 'House races', governor: 'governor races' };
   const looked = (who, office, y) => 'A past grade: ' + (who === 'tipping-point' ? (y >= 2020 ? 'the average of the two forecasts its models’ authors published before that election.' : 'both models, run with only the elections before this one.')
-    : who === 'misery-and-momentum' ? 'its call on the figures that were out by Election Day.' : who === 'two-pillars' ? 'its estimate right before the vote.' : who === 'second-chance' ? 'its three questions, with the chance taken from only the elections before this one.'
+    : who === 'misery-and-momentum' ? 'its call on the figures that were out by Election Day.' : who === 'two-pillars' ? 'its estimate right before the vote.' : who === 'second-chance' ? 'its forecast right before the vote, made from only the elections before this one.'
     : office === 'president' ? 'today’s method, run as of the day before the election.' : 'today’s method on the last day, after learning only from other elections.');
   function paper(who, office, year) {
     const S = D.students[who].subjects[office], t = S.practice[year], r = S.real[year], n = office === 'governor' ? S.now[year] : S.now, head = `<h3>The ${year} ${LONG[office]}</h3>`;
@@ -179,7 +179,7 @@ const CARD = (() => {
       <p><b>The scale was set on December 24, 2026,</b> before any of these elections, and it won’t change. For a sense of it: copying the last election’s winner, vote and map would have averaged a C− since 2008.</p>
       <p><b>A forecast that gives odds is graded on the odds.</b> The more chance it gave to what happened, the better the letter. Exactly 50% is a C.</p>
       <p><b>Averages are plain averages.</b> A subject’s grade is the average of its marks, and a report card’s grade is the average of its subjects. Nothing counts extra. The 2027 governor races get a grade of their own, and it stays out of the 2028 report card.</p>
-      <p><b>The report cards aren’t a ranking.</b> The Margin is marked on every state, seat and race. Misery and Momentum and Second Chance are marked on one thing, the winner.</p>
+      <p><b>The report cards aren’t a ranking.</b> The Margin is marked on every state, seat and race. Misery and Momentum is marked on one thing, the winner.</p>
       <p><b>One state or one race can’t beat a D+ if the wrong winner was picked,</b> however close it was.</p>
       <p><b>Misses for president are in points of the two-party vote.</b> For the Senate, the House and governors they’re in points of margin, the gap between the two sides. One point of the vote is two points of margin. They’re worked out before rounding, so one can look a tenth off.</p>
       <h3>What it takes to get each letter</h3>

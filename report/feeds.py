@@ -186,7 +186,7 @@ def two_pillars(read):
 
 def second_chance(read):
     d = json.loads(read('second-chance', 'docs/data.json')); c = d['chance']; need(c['D'] + c['R'] == 100, 'the chances do not add up')
-    return {'as_of': d['date'], 'chance': {'D': c['D'], 'R': c['R']}}
+    return {'as_of': d['date'], 'chance': {'D': c['D'], 'R': c['R']}, 'vote': d['vote']['D']}
 
 
 PARTS = {'approval': 'enns', 'long': 'desart'}          # Tipping Point's two models, by the names its files give them
